@@ -63,9 +63,10 @@ export const venues: Venue[] = (venuesJson as Venue[])
   .sort((a, b) => (a.dates[a.dates.length - 1] < b.dates[b.dates.length - 1] ? 1 : -1));
 
 export function resolveMedia(post: Post, m: Media): ResolvedMedia {
-  const still = m.video ? m.poster ?? m.file : m.file;
-  const src = existsLocally(still) ? still : m.remote;
-  const videoSrc = m.video && existsLocally(m.file) ? m.file : null;
+  // Media is served by app/media/instagram/[file]/route.ts from the persistent volume
+  // (or from public/ when a copy is committed there). Never from Instagram's expiring CDN.
+  const src = m.video ? m.poster ?? m.file : m.file;
+  const videoSrc = m.video ? m.file : null;
   return {
     ...m,
     src,
@@ -85,7 +86,7 @@ export function mediaForVenue(venueId: string): ResolvedMedia[] {
 }
 
 export function avatarSrc() {
-  return existsLocally(profile.avatar) ? profile.avatar : profile.avatarRemote;
+  return profile.avatar;
 }
 
 /** Hand-picked hero and featured items (post shortcode + 1-based media index). */
