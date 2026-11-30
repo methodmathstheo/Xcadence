@@ -2,6 +2,7 @@ import Link from "next/link";
 import { featuredMedia, posts, profile, resolveMedia, venues, formatDate } from "@/lib/content";
 import FeaturedStrip from "@/components/FeaturedStrip";
 import Ticker from "@/components/Ticker";
+import Socials from "@/components/Socials";
 
 function Section({ n, title, children, id }: { n: string; title: string; children: React.ReactNode; id?: string }) {
   return (
@@ -149,8 +150,13 @@ export default function Home() {
         </div>
       </Section>
 
+      {/* Follow */}
+      <Section n="05" title="Follow" id="follow">
+        <Socials />
+      </Section>
+
       {/* Book */}
-      <Section n="05" title="Book" id="book">
+      <Section n="06" title="Book" id="book">
         <div className="reveal">
           <p className="display text-4xl leading-[0.9] sm:text-5xl lg:text-7xl">
             Clubs. Festivals.

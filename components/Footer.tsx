@@ -25,6 +25,11 @@ export default function Footer() {
                   SoundCloud ↗
                 </a>
               </li>
+              <li>
+                <a className="hover:text-acid transition-colors" href="https://www.tiktok.com/@henryyhamilton" target="_blank" rel="noreferrer">
+                  TikTok ↗
+                </a>
+              </li>
             </ul>
           </div>
           <div>

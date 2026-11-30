@@ -8,6 +8,7 @@ const tabs = [
   { href: "/gallery", label: "Gallery" },
   { href: "/venues", label: "Venues" },
   { href: "/#listen", label: "Listen" },
+  { href: "/#follow", label: "Follow" },
   { href: "/#book", label: "Book" },
 ];
 
@@ -19,7 +20,7 @@ export default function Nav() {
         <Link href="/" className="display text-2xl leading-none text-bone">
           HH
         </Link>
-        <ul className="flex items-center gap-4 sm:gap-7">
+        <ul className="flex items-center gap-3 sm:gap-7">
           {tabs.map((t) => {
             const isHash = t.href.includes("#");
             const active = !isHash && (t.href === "/" ? path === "/" : path.startsWith(t.href));
