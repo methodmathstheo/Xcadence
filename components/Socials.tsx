@@ -15,13 +15,13 @@ export default function Socials() {
   const insights = socials.insights as Insight[];
   return (
     <div className="reveal">
-      <div className="grid grid-cols-2 gap-6 border-b hairline pb-6">
-        <div>
-          <p className="display text-[17vw] leading-[0.8] text-bone sm:text-[11vw] lg:text-[8vw]">{compact(socials.totals.followers)}</p>
+      <div className="grid grid-cols-2 gap-4 border-b hairline pb-6 sm:gap-6">
+        <div className="min-w-0">
+          <p className="display text-[13vw] leading-[0.8] text-bone sm:text-[11vw] lg:text-[8vw]">{compact(socials.totals.followers)}</p>
           <p className="mono mt-3">{fmt(socials.totals.followers)} followers across the accounts I run</p>
         </div>
-        <div>
-          <p className="display text-[17vw] leading-[0.8] text-red-hi sm:text-[11vw] lg:text-[8vw]">{compact(socials.totals.views)}</p>
+        <div className="min-w-0">
+          <p className="display text-[13vw] leading-[0.8] text-red-hi sm:text-[11vw] lg:text-[8vw]">{compact(socials.totals.views)}</p>
           <p className="mono mt-3">{fmt(socials.totals.views)} public video views</p>
         </div>
       </div>

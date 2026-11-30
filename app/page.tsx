@@ -12,7 +12,7 @@ import XcadenceBlock from "@/components/XcadenceBlock";
 type Tone = "navy" | "green" | "purple" | "red";
 const DOT: Record<Tone, string> = { navy: "bg-navy-hi", green: "bg-green-hi", purple: "bg-purple-hi", red: "bg-red-hi" };
 const BAR: Record<Tone, string> = { navy: "bg-album-navy", green: "bg-album-green", purple: "bg-album-purple", red: "bg-album-red" };
-const TEXT: Record<Tone, string> = { navy: "text-navy-hi", green: "text-green-hi", purple: "text-purple-hi", red: "text-red-hi" };
+const TEXT: Record<Tone, string> = { navy: "!text-navy-hi", green: "!text-green-hi", purple: "!text-purple-hi", red: "!text-red-hi" };
 const HOVER: Record<Tone, string> = { navy: "hover:text-navy-hi", green: "hover:text-green-hi", purple: "hover:text-purple-hi", red: "hover:text-red-hi" };
 
 const XC = "https://xcadencemusic.ai";

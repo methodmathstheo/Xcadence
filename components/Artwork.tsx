@@ -11,11 +11,11 @@ export default function Artwork({ items }: { items: ResolvedMedia[] }) {
   const [lead, ...rest] = items;
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-9">
-        <div className="aspect-square lg:col-span-5">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="aspect-square">
           <Tile item={lead} onClick={() => setOpen(0)} className="h-full" />
         </div>
-        <div className="grid grid-cols-4 gap-3 lg:col-span-4 lg:grid-cols-2">
+        <div className="grid grid-cols-4 gap-3 lg:grid-cols-2">
           {rest.slice(0, 4).map((m, i) => (
             <div key={m.src} className="aspect-square">
               <Tile item={m} onClick={() => setOpen(i + 1)} className="h-full" />
