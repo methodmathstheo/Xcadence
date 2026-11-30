@@ -1,44 +1,68 @@
 {
   "capturedAt": "2026-11-30",
+  "totals": {
+    "followers": 19455,
+    "views": 44718
+  },
   "platforms": [
     {
       "id": "mm",
+      "tone": "green",
       "name": "Methodmaths",
       "handle": "@methodmaths · Instagram · COO",
       "url": "https://www.instagram.com/methodmaths/",
-      "followers": 17049,
+      "value": 17049,
+      "unit": "followers",
       "extra": null
     },
     {
       "id": "ig",
+      "tone": "red",
       "name": "Instagram",
       "handle": "@theoelwell",
       "url": "https://www.instagram.com/theoelwell/",
-      "followers": 1658,
+      "value": 1658,
+      "unit": "followers",
       "extra": null
     },
     {
       "id": "tt",
+      "tone": "red",
       "name": "TikTok",
       "handle": "@theoelwell",
       "url": "https://www.tiktok.com/@theoelwell",
-      "followers": 704,
-      "extra": "72 likes"
+      "value": 44066,
+      "unit": "views",
+      "extra": "704 followers"
     },
     {
       "id": "prod",
+      "tone": "red",
       "name": "Production",
       "handle": "@prodtagyourit · Instagram",
       "url": "https://www.instagram.com/prodtagyourit/",
-      "followers": 44,
-      "extra": "652 video views"
+      "value": 44,
+      "unit": "followers",
+      "extra": "652 reel views"
     },
     {
       "id": "xc",
+      "tone": "navy",
       "name": "Xcadence",
-      "handle": "@xcadencemusicai · Instagram",
-      "url": "https://www.instagram.com/xcadencemusicai/",
-      "followers": 10,
+      "handle": "xcadencemusic.ai",
+      "url": "https://xcadencemusic.ai",
+      "value": 398,
+      "unit": "artists listed",
+      "extra": null
+    },
+    {
+      "id": "li",
+      "tone": "bone",
+      "name": "LinkedIn",
+      "handle": "Theodore Elwell",
+      "url": "https://www.linkedin.com/in/theodoreelwell",
+      "value": null,
+      "unit": "",
       "extra": null
     }
   ],

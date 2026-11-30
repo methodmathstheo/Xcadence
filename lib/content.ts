@@ -36,6 +36,8 @@ export type ResolvedMedia = Media & {
   src: string;
   /** URL of a playable video file if one exists locally, otherwise null */
   videoSrc: string | null;
+  /** Smaller version for grids; `src` stays the full-resolution file. */
+  thumb?: string;
   postShortcode: string;
   postUrl: string;
   caption: string;
@@ -82,13 +84,13 @@ export function avatarSrc() {
 
 /** Hand-picked hero and featured items (post shortcode + 1-based media index). */
 export const featured: Array<[string, number]> = [
-  ["DgSo1cXCFcY", 1],
-  ["DgDazybxb8P", 1],
+  ["DgA_sRoIRsX", 1],
+  ["DgGzpoOiPFk", 1],
   ["De0dVkziGgb", 1],
-  ["DgFABUFCCMq", 8],
+  ["DgFABUFCCMq", 1],
   ["DIZ_9Nyo7Le", 1],
   ["Df0ig2mImlL", 1],
-  ["DfiP2xOETRr", 6],
+  ["DgDazybxb8P", 1],
   ["De0dVkziGgb", 4],
 ];
 

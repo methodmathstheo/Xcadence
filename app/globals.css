@@ -2,18 +2,41 @@
 @import "@fontsource/anton";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/unifrakturcook/700.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource-variable/space-grotesk";
 
 @theme {
   --color-ink: #050505;
   --color-ink-2: #0e0e0e;
   --color-ink-3: #181818;
-  --color-bone: #ededed;
+  --color-bone: #ece8de;
   --color-bone-2: #9a9a9a;
   --color-bone-3: #5c5c5c;
-  --color-acid: #ff2d2d;
+  --color-acid: #e8475a;
+  /* The St(art) album palette */
+  --color-album-red: #8d1925;
+  --color-album-navy: #1f3580;
+  --color-album-green: #0e6a46;
+  --color-album-purple: #642e8a;
+  --color-red-hi: #e8475a;
+  --color-navy-hi: #8aa2ff;
+  --color-green-hi: #3ecf96;
+  --color-purple-hi: #bd8df0;
+  /* Xcadence brand, from its own site */
+  --color-xc-ground: #161825;
+  --color-xc-panel: #1d2031;
+  --color-xc-line: #2e3348;
+  --color-xc-fg: #e9e9ed;
+  --color-xc-dim: #b3b6c8;
+  --color-xc-mute: #7f8499;
+  --color-xc-accent: #8f84d3;
+  --font-fraktur: "UnifrakturCook", "Old English Text MT", serif;
+  --font-grotesk: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: "Space Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
 }
 
 html {
@@ -124,3 +147,6 @@ body {
   .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
 }
+
+.dusk { background: linear-gradient(180deg, #050505 0%, #1f3580 46%, #642e8a 76%, #8d1925 100%); }
+.dusk-band { background: linear-gradient(90deg, #1f3580 0%, #642e8a 50%, #8d1925 100%); }

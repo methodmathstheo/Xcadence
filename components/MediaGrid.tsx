@@ -31,7 +31,7 @@ export function Tile({ item, onClick, className = "" }: { item: ResolvedMedia; o
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={item.src}
+          src={item.thumb ?? item.src}
           alt={item.alt}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"

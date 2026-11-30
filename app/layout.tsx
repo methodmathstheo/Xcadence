@@ -14,13 +14,13 @@ export const metadata: Metadata = {
     shortcut: "/media/instagram/profile.jpg",
     apple: "/media/instagram/profile.jpg",
   },
-  title: "Theo Elwell · Founder, Producer, Promoter",
-  description: "Theo Elwell. Founder of Xcadence, COO at Methodmaths, producer as prodtagyourit. The St(art), 03.03.27.",
+  title: "Theo Elwell · Founder, Producer, DJ",
+  description: "Theo Elwell. Founder of Xcadence, COO at Methodmaths, producer and DJ. The St(art), 03.03.27.",
   openGraph: {
-    title: "Theo Elwell · Founder, Producer, Promoter",
+    title: "Theo Elwell · Founder, Producer, DJ",
     description: "Founder of Xcadence, COO at Methodmaths, producer. The St(art), 03.03.27.",
     type: "website",
-    images: ["/media/instagram/DgSo1cXCFcY_1.jpg"],
+    images: ["/artwork/rooftop-98a-thumb.jpg"],
   },
 };
 

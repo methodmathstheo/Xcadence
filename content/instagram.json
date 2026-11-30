@@ -4,7 +4,9 @@
     "name": "Theo Elwell",
     "avatar": "/media/instagram/profile.jpg",
     "instagram": "https://www.instagram.com/theoelwell/",
-    "xcadence": "https://xcadencemusic.ai"
+    "xcadence": "https://xcadencemusic.ai",
+    "linkedin": "https://www.linkedin.com/in/theodoreelwell",
+    "tiktok": "https://www.tiktok.com/@theoelwell"
   },
   "posts": [
     {
@@ -12,14 +14,15 @@
       "url": "https://www.instagram.com/p/DgA_sRoIRsX/",
       "date": "2026-11-21",
       "location": "@theoelwell",
-      "caption": "",
+      "caption": "Tape London",
       "likes": null,
       "venueId": null,
       "media": [
         {
-          "file": "/media/instagram/DgA_sRoIRsX_1.jpg",
-          "video": false,
-          "alt": "Theo Elwell",
+          "file": "/media/instagram/DgA_sRoIRsX_1.mp4",
+          "poster": "/media/instagram/DgA_sRoIRsX_1.jpg",
+          "video": true,
+          "alt": "Theo Elwell at Tape London",
           "remote": ""
         }
       ]
@@ -301,6 +304,24 @@
           "poster": "/media/instagram/DH7VzfnI96p_1.jpg",
           "video": true,
           "alt": "new",
+          "remote": ""
+        }
+      ]
+    },
+    {
+      "shortcode": "DgGzpoOiPFk",
+      "url": "https://www.instagram.com/p/DgGzpoOiPFk/",
+      "date": "2026-11-23",
+      "location": "@theoelwell",
+      "caption": "Whatever Goes Down , MUST GO UP!",
+      "likes": null,
+      "venueId": null,
+      "media": [
+        {
+          "file": "/media/instagram/DgGzpoOiPFk_5.mp4",
+          "poster": "/media/instagram/DgGzpoOiPFk_5.jpg",
+          "video": true,
+          "alt": "Club night",
           "remote": ""
         }
       ]
