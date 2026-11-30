@@ -25,7 +25,7 @@ export default function Home() {
   const heroStill = resolveMedia(heroStillPost, heroStillPost.media[0]);
   const feat = featuredMedia();
   const recent = venues.slice(0, 4);
-  const tickerItems = venues.map((v) => v.name).concat(["House", "Tech House", "East London", "Essex"]);
+  const tickerItems = venues.map((v) => v.name).concat(["House", "Minimal", "Groove", "East London", "Essex"]);
   const player = `https://w.soundcloud.com/player/?url=${encodeURIComponent(profile.soundcloudTrack)}&color=%23d8ff2e&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true`;
 
   return (
@@ -49,7 +49,7 @@ export default function Home() {
               Available for bookings
             </span>
             <span className="mono">DJ / Producer</span>
-            <span className="mono">House / Tech House</span>
+            <span className="mono">House / Minimal / Groove</span>
             <span className="mono">East London / Essex</span>
           </div>
           <h1 className="display rise rise-2 text-[26vw] text-bone sm:text-[20vw] lg:text-[17vw]">
@@ -75,7 +75,7 @@ export default function Home() {
       {/* About */}
       <Section n="01" title="About">
         <p className="reveal max-w-3xl text-2xl leading-[1.25] text-bone sm:text-3xl lg:text-[2.6rem] lg:leading-[1.15]">
-          House and tech house with weight behind it. Henry plays the kind of records that fill a floor slowly and keep it
+          Groove-led house with weight behind it. Henry plays the kind of records that fill a floor slowly and keep it
           there: warm, groove led, built for the long set.
         </p>
         <div className="reveal mt-10 grid gap-8 sm:grid-cols-2">
