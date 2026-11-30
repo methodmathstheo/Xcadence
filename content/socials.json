@@ -1,0 +1,54 @@
+{
+  "capturedAt": "2026-11-30",
+  "platforms": [
+    {
+      "id": "mm",
+      "name": "Methodmaths",
+      "handle": "@methodmaths · Instagram · COO",
+      "url": "https://www.instagram.com/methodmaths/",
+      "followers": 17000
+    },
+    {
+      "id": "ig",
+      "name": "Instagram",
+      "handle": "@theoelwell",
+      "url": "https://www.instagram.com/theoelwell/",
+      "followers": 1659
+    },
+    {
+      "id": "tt",
+      "name": "TikTok",
+      "handle": "@theoelwell",
+      "url": "https://www.tiktok.com/@theoelwell",
+      "followers": 704
+    },
+    {
+      "id": "sc",
+      "name": "SoundCloud",
+      "handle": "Theo Elwell · 18 tracks",
+      "url": "https://soundcloud.com/theoelwell",
+      "followers": 87
+    },
+    {
+      "id": "prod",
+      "name": "Production",
+      "handle": "@prodtagyourit · Instagram",
+      "url": "https://www.instagram.com/prodtagyourit/",
+      "followers": 44
+    },
+    {
+      "id": "sp",
+      "name": "Spotify",
+      "handle": "theoelwell · playlists",
+      "url": "https://open.spotify.com/user/theoelwell",
+      "followers": null
+    },
+    {
+      "id": "xc",
+      "name": "Xcadence",
+      "handle": "@xcadencemusicai · Instagram",
+      "url": "https://www.instagram.com/xcadencemusicai/",
+      "followers": null
+    }
+  ]
+}
