@@ -4,6 +4,7 @@ import FeaturedStrip from "@/components/FeaturedStrip";
 import Ticker from "@/components/Ticker";
 import Socials from "@/components/Socials";
 import AlbumCover from "@/components/AlbumCover";
+import MediaGrid from "@/components/MediaGrid";
 
 function Section({ n, title, children, id }: { n: string; title: string; children: React.ReactNode; id?: string }) {
   return (
@@ -31,11 +32,15 @@ const work = [
 ];
 
 export default function Home() {
-  const heroPost = posts.find((p) => p.shortcode === "DgA_sRoIRsX")!;
-  const hero = resolveMedia(heroPost, heroPost.media[0]);
+  const pick = (code: string, i = 0) => {
+    const post = posts.find((p) => p.shortcode === code)!;
+    return resolveMedia(post, post.media[i]);
+  };
+  const hero = pick("DgSo1cXCFcY"); // 3072 x 4096 original
+  const portrait = pick("DgA_sRoIRsX");
+  const beats = ["DgVmzaoxjKy", "DgXfFHmoGhG", "Df2uU7wIy60", "DIZ_9Nyo7Le", "DH7VzfnI96p"].map((c) => pick(c));
   const feat = featuredMedia();
   const ticker = ["Xcadencemusic.ai", "Methodmaths", "The St(art) 03.03.27", "99 Regent Street", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
-  const sc = `https://w.soundcloud.com/player/?url=${encodeURIComponent(profile.soundcloudProfile)}&color=%23ff2d2d&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
 
   return (
     <>
@@ -77,13 +82,21 @@ export default function Home() {
 
       {/* About */}
       <Section n="01" title="About">
-        <p className="reveal max-w-3xl text-2xl leading-[1.25] text-bone sm:text-3xl lg:text-[2.6rem] lg:leading-[1.15]">
-          I build things and put them in front of people: a music royalties exchange, a maths platform, club nights, websites and records.
-        </p>
-        <p className="reveal mt-8 max-w-xl text-base leading-relaxed text-bone-2">
-          Economics at Loughborough, operations at Methodmaths, founder of Xcadence, and producing as prodtagyourit. Based between
-          Leigh-on-Sea and London. If you want a website or beats, message me.
-        </p>
+        <div className="grid gap-10 lg:grid-cols-9">
+          <div className="lg:col-span-6">
+            <p className="reveal text-2xl leading-[1.25] text-bone sm:text-3xl lg:text-[2.6rem] lg:leading-[1.15]">
+              I build things and put them in front of people: a music royalties exchange, a maths platform, club nights, websites and records.
+            </p>
+            <p className="reveal mt-8 max-w-xl text-base leading-relaxed text-bone-2">
+              Economics at Loughborough, operations at Methodmaths, founder of Xcadence, and producing as prodtagyourit. Based between
+              Leigh-on-Sea and London. If you want a website or beats, message me.
+            </p>
+          </div>
+          <div className="reveal lg:col-span-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={portrait.src} alt="Theo Elwell" loading="lazy" className="aspect-[3/4] w-full max-w-[280px] object-cover object-top" />
+          </div>
+        </div>
       </Section>
 
       {/* Xcadence */}
@@ -153,21 +166,11 @@ export default function Home() {
           </div>
         </div>
         <div className="reveal mt-14">
-          <p className="mono mb-4">SoundCloud · 18 tracks</p>
-          <div className="overflow-hidden border hairline bg-ink-2">
-            <iframe title="Theo Elwell on SoundCloud" width="100%" height="380" scrolling="no" frameBorder="no" allow="autoplay" loading="lazy" src={sc} />
-          </div>
-        </div>
-        <div className="reveal mt-14">
           <div className="mb-4 flex items-end justify-between">
-            <p className="mono">Playlists · Spotify</p>
-            <a href={profile.spotifyProfile} target="_blank" rel="noreferrer" className="mono hover:text-acid transition-colors">All playlists →</a>
+            <p className="mono">Beats · previews</p>
+            <a href="https://www.instagram.com/prodtagyourit/" target="_blank" rel="noreferrer" className="mono hover:text-acid transition-colors">@prodtagyourit →</a>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {profile.spotifyPlaylists.map((id) => (
-              <iframe key={id} title={`Spotify playlist ${id}`} src={`https://open.spotify.com/embed/playlist/${id}?theme=0`} width="100%" height="152" frameBorder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style={{ borderRadius: 12 }} />
-            ))}
-          </div>
+          <MediaGrid items={beats} filters={false} />
         </div>
       </Section>
 

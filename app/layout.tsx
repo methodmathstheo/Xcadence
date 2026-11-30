@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: "Theo Elwell · Founder, Producer, Promoter",
     description: "Founder of Xcadence, COO at Methodmaths, producer. The St(art), 03.03.27.",
     type: "website",
-    images: ["/media/instagram/DgA_sRoIRsX_1.jpg"],
+    images: ["/media/instagram/DgSo1cXCFcY_1.jpg"],
   },
 };
 
