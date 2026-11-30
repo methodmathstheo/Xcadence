@@ -41,10 +41,11 @@ export default function Home() {
     <>
       {/* Hero */}
       <section className="grain vignette relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
-        <div className="absolute inset-0">
+        <div className="absolute inset-y-0 right-0 w-full lg:w-[46%]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={hero.src} alt="" className="drift h-full w-full object-cover object-[50%_25%]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/20" />
+          <img src={hero.src} alt="Theo Elwell" className="h-full w-full object-cover object-top" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-transparent to-transparent lg:block" />
         </div>
         <div className="relative px-5 pb-6 sm:px-8 lg:px-12 lg:pb-8">
           <div className="rise rise-1 mb-5 flex flex-wrap items-center gap-x-6 gap-y-2">
