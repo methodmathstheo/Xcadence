@@ -27,7 +27,7 @@ const LABEL = "font-xcmono text-[11px] font-medium uppercase tracking-[0.08em]";
 /* Shown on the terminal as emerging artists. */
 const EMERGING: Emerging[] = [
   { name: "THEOELWELL", note: "Essex · The St(art) 03.03.27", src: "/media/instagram/profile.jpg" },
-  { name: "Travy", note: "Rap · Ireland" },
+  { name: "Travy", note: "Rap · Ireland · @travystop" },
   { name: "Elzzz", note: "Rap · Ireland" },
 ];
 

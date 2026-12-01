@@ -25,8 +25,8 @@ const work: { tone: Tone; name: string; role: string; year: string; href: string
   { tone: "navy", name: "Xcadence", role: "Founder", year: "2026 to now", href: XC, text: "xcadencemusic.ai. A simulated exchange for artist royalty shares: an automated market maker, 398 listed artists and a quant lab. Designed and built end to end." },
   { tone: "purple", name: "Methodmaths", role: "Chief Operations Officer", year: "2025 to now", href: MM, text: "Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side." },
   { tone: "navy", name: "Websites", role: "Design and build for other people", year: "2026", href: "#websites", text: "Websites for other people, including the LQDF student fund, as well as my own." },
-  { tone: "green", name: "DJ", role: "House, rap and RnB", year: "2026", href: "#dj", text: "Played Tape London for a friend's album release. Based across Essex, Notts / Loughborough and London." },
-  { tone: "green", name: "99 Regent Street", role: "Promoter", year: "2026", href: "#dj", text: "Promoter for the Mayfair nightclub. Guest list and tables." },
+  { tone: "green", name: "DJ", role: "House, rap and RnB", year: "2026", href: "#dj", text: "Played the last set at Tape London for the album release of Irish rapper Travy (@travystop), with Static. Based across Essex, Notts / Loughborough and London." },
+  { tone: "green", name: "Club promotion", role: "Promoter · London and Nottingham", year: "2026", href: "#dj", text: "Club promotion for the majority of London's Mayfair clubs, and in Nottingham for The Cell and the events Shapes and Green Room Sessions." },
   { tone: "green", name: "Method Music", role: "Founder", year: "2026", href: "https://www.instagram.com/methodmusicessex/", text: "House, rap and RnB events across London and Essex." },
   { tone: "red", name: "The St(art)", role: "Debut album · THEOELWELL", year: "03.03.27", href: "#music", text: "Produced as prodtagyourit. Out 3 March 2027." },
   { tone: "navy", name: "Ascend Markets", role: "Co-founder", year: "2026", href: ASCEND, text: "A weekly markets blog covering FX, equities, bonds, options and futures." },
@@ -121,7 +121,7 @@ export default function Home() {
   const club = pick("DgGzpoOiPFk");
   const beats = ["DgVmzaoxjKy", "DgXfFHmoGhG", "Df2uU7wIy60", "DIZ_9Nyo7Le", "DH7VzfnI96p"].map((c) => pick(c));
   const feat = featuredMedia();
-  const ticker = ["Xcadencemusic.ai", "Methodmaths", "The St(art) 03.03.27", "DJ", "Websites", "Tape London", "99 Regent Street", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
+  const ticker = ["Xcadencemusic.ai", "Methodmaths", "The St(art) 03.03.27", "DJ", "Websites", "Tape London", "Club promotion", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
   const chips: [Tone, string, string][] = [["navy", "Xcadence", "#xcadence"], ["purple", "Methodmaths", "#methodmaths"], ["green", "DJ & nights", "#dj"], ["red", "The St(art)", "#music"]];
 
   return (
@@ -343,13 +343,13 @@ export default function Home() {
             </h2>
             <ol className="reveal mt-10 max-w-xl">
               {[
-                ["Tape London", "DJ set for a friend's album release"],
-                ["99 Regent Street", "Promoter, Mayfair. Guest list and tables"],
+                ["Tape London", "Last set at the album release of Irish rapper Travy (@travystop), with Static"],
+                ["Club promotion", "Most of London's Mayfair clubs. In Nottingham: The Cell, and the events Shapes and Green Room Sessions"],
                 ["Method Music", "Founder. House, rap and RnB events"],
               ].map(([a, b]) => (
-                <li key={a} className="flex flex-col gap-1 border-b border-bone/20 py-4 sm:flex-row sm:items-baseline sm:justify-between">
-                  <span className="display text-2xl sm:text-3xl">{a}</span>
-                  <span className="mono !text-bone/80">{b}</span>
+                <li key={a} className="flex flex-col gap-1 border-b border-bone/20 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                  <span className="display shrink-0 text-2xl sm:text-3xl">{a}</span>
+                  <span className="mono leading-relaxed !text-bone/80 sm:max-w-[56%] sm:text-right">{b}</span>
                 </li>
               ))}
             </ol>
