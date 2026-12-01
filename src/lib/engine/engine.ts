@@ -13,8 +13,24 @@ import { ensureHeadroom, lmsrPrice } from "@/lib/sim/lmsr";
 import { monthKey, monthKeyToMs, MS_DAY, SPEEDS } from "@/lib/sim/time";
 import type { Tier } from "@/lib/sim/constants";
 import { getOrCreateRun, resetRun } from "@/lib/sim/run";
-import { anchorRun, syncRoster } from "@/lib/sim/universe";
+import { anchorRun, persistResize, rescaleListing, stampSizing, syncRoster } from "@/lib/sim/universe";
+import { ensureSceneSeeds, expandScenes, resolveSceneArtists } from "@/lib/music/scenes";
 import { ensureListenerSnapshot } from "@/lib/music/listeners";
+
+/**
+ * Streams a month per monthly listener. Spotify's own figures put a typical
+ * act at four to five plays per listener per month; the venue counts
+ * listeners, distributor reports count streams, and this is the bridge.
+ */
+const STREAMS_PER_LISTENER = 4.5;
+
+function fmtStreams(n: number): string {
+  return n >= 1e6 ? `${(n / 1e6).toFixed(1)}m` : n >= 1e3 ? `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}k` : String(Math.round(n));
+}
+
+/** Deezer time per maintenance pass: confirming scene names, then walking outwards. */
+const SCENE_RESOLVE_BUDGET_MS = 150_000;
+const SCENE_EXPAND_BUDGET_MS = 150_000;
 import { BOOT_BUDGET_MS, ensureRosterCandidates } from "@/lib/music/wikipedia-roster";
 import { runOrderFlow } from "@/lib/engine/bots";
 import { spawnArtists } from "@/lib/engine/entry";
@@ -130,7 +146,11 @@ class Engine {
     await ensureListenerSnapshot();
     await ensureRosterCandidates(BOOT_BUDGET_MS);
     await anchorRun(run.id).catch((e) => console.error("[anchor] failed", e));
-    await syncRoster(run.id).catch((e) => console.error("[roster] sync failed", e));
+    await stampSizing(run.id).catch((e) => console.error("[roster] sizing stamp failed", e));
+    // Scene names are confirmed against Deezer in the background from the
+    // first maintenance pass; boot only loads the files so nothing waits.
+    await ensureSceneSeeds().catch((e) => console.error("[scenes] seeding failed", e));
+    await syncRoster(run.id, { quick: true }).catch((e) => console.error("[roster] sync failed", e));
     const [artists, bots, accounts, positions, offerings, offeringPositions] =
       await Promise.all([
         prisma.artist.findMany({ where: { runId: run.id } }),
@@ -365,7 +385,20 @@ class Engine {
     const w = this.world;
     if (!w) return { added: 0, remaining: 0 };
     await ensureListenerSnapshot();
-    const { remaining } = await ensureRosterCandidates();
+    const { remaining: wikiRemaining } = await ensureRosterCandidates();
+    // The scenes: load any new file, confirm names on Deezer, then walk one
+    // step outwards from the confirmed ones. Each is bounded by time so a
+    // pass never runs long; what it does not reach waits for the next.
+    let sceneRemaining = 0;
+    try {
+      await ensureSceneSeeds();
+      const resolved = await resolveSceneArtists(SCENE_RESOLVE_BUDGET_MS);
+      const walked = resolved.remaining > 0 ? { remaining: 0 } : await expandScenes(SCENE_EXPAND_BUDGET_MS);
+      sceneRemaining = resolved.remaining + walked.remaining;
+    } catch (e) {
+      console.error("[scenes] maintenance failed", e);
+    }
+    const remaining = wikiRemaining + sceneRemaining;
     let added: ArtistState[] = [];
     try {
       added = await syncRoster(w.runId);
@@ -970,6 +1003,47 @@ class Engine {
       this.suspended = false;
     }
     return w;
+  }
+
+  /**
+   * Move a listing to its verified audience, live.
+   *
+   * An approved distributor report says how many streams the artist really
+   * has a month; the listing opens at the listener-equivalent of that from
+   * now on. The price does not move — the contract is redenominated so each
+   * one is worth what it was — and every open position stands. Prices that
+   * follow are the market's reaction to the new size, which is the point.
+   */
+  async verifyListing(artistId: number, monthlyStreams: number, userId: number): Promise<{ before: number; after: number } | null> {
+    const w = await this.ensureLoaded();
+    const a = w.artists.get(artistId);
+    if (!a || !a.active || !(a.listeners > 0)) return null;
+    const anchor = Math.max(150, Math.round(monthlyStreams / STREAMS_PER_LISTENER));
+    const r = new RNG(w.seed).fork("verify", artistId, Math.round(monthlyStreams));
+    this.suspended = true;
+    try {
+      // Anything the clock has changed is written first, so the row the
+      // resize reads is current and nothing of it is overwritten afterwards.
+      await this.flush();
+      const { k, next } = rescaleListing(a, anchor, r);
+      await persistResize(w.runId, next, k, { streams: monthlyStreams, userId });
+      Object.assign(a, next);
+      w.dirty.delete(artistId);
+      pushTape(w, {
+        id: `verified-${artistId}-${Date.now()}`,
+        kind: "event",
+        tMs: w.simMs,
+        artistId,
+        artistName: a.name,
+        text: `${a.name} — audience verified from a distributor report: ${fmtStreams(monthlyStreams)} streams a month`,
+        eventKind: "verified",
+        magnitude: Math.log(k),
+      });
+      this.emit(w);
+      return { before: a.listeners / k, after: a.listeners };
+    } finally {
+      this.suspended = false;
+    }
   }
 
   async reset(seed: number) {

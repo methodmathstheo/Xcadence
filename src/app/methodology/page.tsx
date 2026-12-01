@@ -26,17 +26,35 @@ export default function MethodologyPage() {
           Spotify, taken from the public rankings at kworb.net on {LISTENERS_SNAPSHOT} and
           refreshed weekly for new listings only. That figure sets where an artist starts and
           the long-run level the dynamics hold it near; everything that happens after the
-          opening — every month&apos;s move, every royalty, every price — is simulated. Artists
-          below the rankings&apos; 500,000-listener floor open at a generated figure under it.
-          No other streaming service publishes per-artist audience figures, so nothing from
-          Apple Music or elsewhere is used.
+          opening — every month&apos;s move, every royalty, every price — is simulated.
+        </p>
+        <p>
+          <Strong>Below the rankings&apos; 500,000-listener floor there are three routes to an
+          opening size, and every artist page says which one was taken.</Strong> For an act with
+          a following on Deezer, whose public API reports a fan count for any artist with a
+          release, the fan count is converted to a listener-equivalent by a straight line fitted
+          in log space through the artists that appear in both the rankings and Deezer; the fit
+          is refitted weekly from a fresh sample and is an estimate, not a measurement. For an
+          independent artist who uploads their own DistroKid earnings report, and whose claim
+          the venue owner approves, the listing opens at the streams the report shows — a
+          verified figure, divided by a typical streams-per-listener ratio of 4.5. The report
+          is read for stream counts by month and by store and then discarded; the venue keeps no
+          earnings, ISRCs or countries from it. An act with no figure on any of these routes
+          opens at a generated size. No other streaming service publishes per-artist audience
+          figures, so nothing from Apple Music or elsewhere is used.
         </p>
         <p>
           <Strong>Every artist is real, and so is everything factual about them.</Strong> The
-          exchange lists {ROSTER.length} real rap, drill, R&amp;B and house acts: every
-          established act in those genres with a public audience figure, mostly US and UK. Their photographs and
-          biographies come from Wikipedia, their identities and catalogues from MusicBrainz, and
-          their cover art from the Cover Art Archive — all open sources, fetched live and cached.
+          exchange lists {ROSTER.length} real rap, drill, R&amp;B and house acts in three
+          layers: every established act in those genres with a public audience figure, mostly US
+          and UK; the UK and US underground rap and house scenes, from scene lists compiled from
+          music press and community sources and extended one step along Deezer&apos;s
+          related-artist graph; and independent artists who have claimed their own listing.
+          Every name below the rankings is confirmed against Deezer by exact name, with its own
+          releases filed under the right genre, before it is listed; a name Deezer does not know
+          is not listed. Photographs, fan counts, top tracks and catalogues come from Deezer,
+          biographies from Wikipedia, genre tags from Wikidata, with MusicBrainz and the Cover
+          Art Archive as the fallback catalogue — all open sources, fetched live and cached.
           There are no invented artists on the exchange and no invented releases anywhere in it.
         </p>
         <p>
@@ -47,7 +65,7 @@ export default function MethodologyPage() {
         <p>
           <Strong>Nothing real feeds the market and nothing simulated describes the artist.</Strong>{" "}
           The two are kept strictly apart. No valuation, bot, price or ranking reads anything
-          fetched from Wikipedia or MusicBrainz; equally, the listener counts, royalties, tier,
+          fetched from Wikipedia, Deezer or MusicBrainz beyond the opening size; equally, the listener counts, royalties, tier,
           volatility and rank shown against a name are simulation output and correspond to nothing
           that person has done. Artist pages separate the two under their own headings for exactly
           this reason.

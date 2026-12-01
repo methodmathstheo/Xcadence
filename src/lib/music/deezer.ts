@@ -140,6 +140,11 @@ export async function getAlbums(id: number, limit = 25): Promise<DeezerAlbum[]> 
   return body?.data ?? [];
 }
 
+/** One album in full: the list form sometimes omits the genre, this never does. */
+export async function getAlbum(id: number): Promise<(DeezerAlbum & { genres?: { data: { id: number; name: string }[] } }) | null> {
+  return getJson(`/album/${id}`);
+}
+
 export async function getRelated(id: number, limit = 20): Promise<DeezerArtist[]> {
   const body = await getJson<List<DeezerArtist>>(`/artist/${id}/related?limit=${limit}`);
   return body?.data ?? [];
@@ -179,10 +184,38 @@ export async function resolveArtist(
   name: string,
   aliases: string[] = [],
 ): Promise<DeezerArtist | null> {
+  const exact = await exactMatches(name, aliases);
+  return exact[0] ?? null;
+}
+
+async function exactMatches(name: string, aliases: string[]): Promise<DeezerArtist[]> {
   const wanted = new Set([name, ...aliases].map(nameKey).filter(Boolean));
   const hits = await searchArtists(name, 10);
   const exact = hits.filter((h) => wanted.has(nameKey(h.name)));
-  if (exact.length === 0) return null;
   exact.sort((a, b) => (b.nb_fan ?? 0) - (a.nb_fan ?? 0));
-  return exact[0];
+  return exact;
+}
+
+/**
+ * Resolve a name that is known to belong on a chart. Common names — a
+ * "Kepler", a "Laidlaw" — exist several times over on Deezer, and the one
+ * with the most fans is not necessarily the DJ. Each exact match is checked
+ * against its own albums' genre; the first whose releases sit on the chart
+ * wins, one with no genre on its releases is accepted when nothing better
+ * exists, and a match whose catalogue is plainly something else is refused.
+ */
+export async function resolveArtistOnChart(
+  name: string,
+  aliases: string[],
+  chart: "rap" | "rnb" | "house",
+): Promise<{ artist: DeezerArtist; chart: ReturnType<typeof chartFromAlbums> } | null> {
+  const exact = (await exactMatches(name, aliases)).slice(0, 3);
+  let untagged: DeezerArtist | null = null;
+  for (const a of exact) {
+    const c = chartFromAlbums(await getAlbums(a.id, 6));
+    const ok = chart === "rap" ? c === "rap" || c === "rnb" : chart === "rnb" ? c === "rnb" || c === "rap" : c === "house";
+    if (ok) return { artist: a, chart: c };
+    if (c === null && !untagged) untagged = a;
+  }
+  return untagged ? { artist: untagged, chart: null } : null;
 }

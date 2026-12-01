@@ -7,6 +7,7 @@ import {
 import { axisProps, CHART, tooltipStyle } from "@/components/charts/theme";
 import { ArtistLink, Panel, Stat, TierBadge } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
+import { ClaimsDesk } from "@/components/ClaimsDesk";
 import { useAvatars } from "@/lib/client/useAvatars";
 import { fmtCompact, fmtCredits, fmtListeners, fmtPct, fmtSignedPct, toneClass } from "@/lib/format";
 import { fmtSimDate } from "@/lib/sim/time";
@@ -90,6 +91,8 @@ export default function InspectorPage() {
           sub={`n = ${e.n}`}
         />
       </div>
+
+      <ClaimsDesk />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[3fr_2fr]">
         <Panel

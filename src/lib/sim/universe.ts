@@ -2,6 +2,8 @@ import { prisma } from "@/lib/db";
 import { RNG } from "@/lib/rng";
 import { generateNames, genreFor, GENRES, isDemo, ROSTER, universeSize } from "@/lib/sim/names";
 import { anchorFor, loadFigureIndex, type FigureIndex } from "@/lib/music/listeners";
+import { loadSceneListings } from "@/lib/music/scenes";
+import { ensureFanFit, fansToListeners, loadFanFit, MIN_FANS_TO_SIZE, type FanFit } from "@/lib/music/sizing";
 import { loadRosterCandidates } from "@/lib/music/wikipedia-roster";
 import { nameKey } from "@/lib/music/name-key";
 import type { Chart } from "@/lib/sim/roster-data";
@@ -440,7 +442,7 @@ function mean(xs: number[]): number {
  * no-op on every boot after the first. Real mode only — demo names are
  * generated per run and have no fixed roster to sync against.
  */
-export async function syncRoster(runId: number): Promise<ArtistState[]> {
+export async function syncRoster(runId: number, opts: { quick?: boolean } = {}): Promise<ArtistState[]> {
   if (isDemo()) return [];
   const run = await prisma.run.findUnique({ where: { id: runId } });
   if (!run) return [];
@@ -457,13 +459,17 @@ export async function syncRoster(runId: number): Promise<ArtistState[]> {
     chart: Chart | null;
     wikiTitle: string | null;
     country: string | null;
+    scene: string | null;
+    deezerId: number | null;
+    fans: number | null;
   };
   const missing: Missing[] = [];
+  const none = { scene: null, deezerId: null, fans: null };
 
   // The hand-written roster lists unconditionally, keyed by index as before.
   (ROSTER as readonly string[]).forEach((name, index) => {
     if (existing.has(name)) return;
-    missing.push({ name, seed: [index], chart: null, wikiTitle: null, country: null });
+    missing.push({ name, seed: [index], chart: null, wikiTitle: null, country: null, ...none });
     existingKeys.add(nameKey(name));
   });
 
@@ -481,10 +487,36 @@ export async function syncRoster(runId: number): Promise<ArtistState[]> {
         chart: c.chart,
         wikiTitle: c.wikiTitle !== c.name ? c.wikiTitle : null,
         country: c.country ?? null,
+        ...none,
       });
     }
   }
+
+  // Scene artists list once Deezer has confirmed the name. Most sit below
+  // the public rankings, so they open at a size estimated from their fan
+  // count there; the few the rankings do reach open at the public figure.
+  // Sizing them needs the fan-to-listener fit, which takes a minute of
+  // Deezer time to build; at boot (`quick`) a missing or stale fit defers
+  // them to the first maintenance pass rather than holding the venue up.
+  let fit: FanFit | null = await loadFanFit();
+  const fitUsable = fit !== null && !fit.prior && Date.now() - fit.fittedAt < 30 * 24 * 3600 * 1000;
+  const scenes = opts.quick && !fitUsable ? [] : await loadSceneListings();
+  for (const s of scenes) {
+    if (existingKeys.has(s.key)) continue;
+    existingKeys.add(s.key);
+    missing.push({
+      name: s.name,
+      seed: ["scene", s.key],
+      chart: s.chart,
+      wikiTitle: null,
+      country: s.country,
+      scene: s.scene,
+      deezerId: s.deezerId,
+      fans: s.fans,
+    });
+  }
   if (missing.length === 0) return [];
+  if (missing.some((m) => m.scene !== null) && !fitUsable) fit = await ensureFanFit();
 
   const rng = new RNG(run.seed);
   const nowMk = run.lastMonthKey;
@@ -494,13 +526,16 @@ export async function syncRoster(runId: number): Promise<ArtistState[]> {
   type Row = { i: number; monthKey: number; dateMs: number; listeners: number; royalty: number; rank: number };
   const states: ArtistState[] = [];
   const anchors: (number | null)[] = [];
+  const sizedBy: string[] = [];
   const monthRows: Row[] = [];
 
   for (const m of missing) {
     const { name } = m;
     const r = rng.fork("artist", ...m.seed);
-    const anchor = anchorFor(figures, name, r.fork("anchor"));
+    const sized = sizeListing(figures, fit, m, r.fork("anchor"));
+    const anchor = sized.anchor;
     anchors.push(anchor);
+    sizedBy.push(sized.by);
     const a = seedArtist(r, name, genreFor(name, m.chart ?? undefined), nowMs, anchor);
     const i = states.length;
     a.id = i;
@@ -536,6 +571,10 @@ export async function syncRoster(runId: number): Promise<ArtistState[]> {
       chart: missing[i].chart,
       wikiTitle: missing[i].wikiTitle,
       country: missing[i].country,
+      scene: missing[i].scene,
+      deezerId: missing[i].deezerId,
+      fans: missing[i].fans,
+      sizedBy: sizedBy[i],
     })),
   });
   const created = await prisma.artist.findMany({
@@ -595,9 +634,57 @@ export async function syncRoster(runId: number): Promise<ArtistState[]> {
     }),
   );
 
-  const discovered = missing.filter((m) => m.chart !== null).length;
-  console.log(`[roster] listed ${states.length} new artists into run ${runId} (${discovered} discovered, ${states.length - discovered} hand-written)`);
+  const fromScenes = missing.filter((m) => m.scene !== null).length;
+  const discovered = missing.filter((m) => m.chart !== null && m.scene === null).length;
+  console.log(`[roster] listed ${states.length} new artists into run ${runId} (${discovered} discovered, ${fromScenes} from the scenes, ${states.length - discovered - fromScenes} hand-written)`);
   return states;
+}
+
+/**
+ * The audience a new listing opens at, and which figure it came from.
+ *
+ * "listeners": the public rankings carry the name. "fans": they do not, but
+ * Deezer does, and the fan count converts through the fitted line. "generated":
+ * no figure at all — a draw from below the rankings' floor for a name that
+ * came through Wikipedia (absence from the rankings is informative there), or
+ * from the bottom of the range for a scene act too small to size.
+ */
+function sizeListing(
+  figures: FigureIndex,
+  fit: FanFit | null,
+  m: { name: string; scene: string | null; fans: number | null },
+  r: RNG,
+): { anchor: number | null; by: string } {
+  const figure = figures.get(m.name);
+  if (figure !== null) return { anchor: figure, by: "listeners" };
+  if (m.scene !== null) {
+    if (fit && (m.fans ?? 0) >= MIN_FANS_TO_SIZE) return { anchor: fansToListeners(fit, m.fans!), by: "fans" };
+    return { anchor: Math.round(Math.exp(r.uniform(Math.log(400), Math.log(6_000)))), by: "generated" };
+  }
+  return { anchor: anchorFor(figures, m.name, r), by: "generated" };
+}
+
+/**
+ * Record, for listings made before sizing was recorded, which figure they
+ * opened at: the public rankings where the name is in them, a draw otherwise.
+ * One pass; nothing already stamped is touched.
+ */
+export async function stampSizing(runId: number): Promise<number> {
+  if (isDemo()) return 0;
+  const rows = await prisma.artist.findMany({ where: { runId, sizedBy: null }, select: { id: true, name: true } });
+  if (rows.length === 0) return 0;
+  const figures = await loadFigureIndex();
+  if (!figures.populated) return 0;
+  const listeners = rows.filter((a) => figures.get(a.name) !== null).map((a) => a.id);
+  const generated = rows.filter((a) => figures.get(a.name) === null).map((a) => a.id);
+  for (const batch of chunk(listeners, 500)) {
+    await prisma.artist.updateMany({ where: { id: { in: batch } }, data: { sizedBy: "listeners" } });
+  }
+  for (const batch of chunk(generated, 500)) {
+    await prisma.artist.updateMany({ where: { id: { in: batch } }, data: { sizedBy: "generated" } });
+  }
+  console.log(`[roster] recorded sizing for ${rows.length} earlier listings (${listeners.length} from the rankings, ${generated.length} generated)`);
+  return rows.length;
 }
 
 /** The persisted shape of an artist, for createMany. */
@@ -707,24 +794,7 @@ export async function anchorRun(runId: number): Promise<number> {
       untouched.push(a.id);
       continue;
     }
-    const k = anchor / a.listeners;
-    const next: ArtistState = {
-      ...a,
-      listeners: a.listeners * k,
-      listeners30: a.listeners30 * k,
-      listeners90: a.listeners90 * k,
-    };
-    next.tier = classifyTier(next.listeners);
-    next.trueQuality = Math.min(0.98, Math.max(0.05, qualityForListeners(anchor) + r.normal(0, 0.01)));
-    next.hazardRate = Math.max(0.0002, 0.004 * Math.exp(-3.4 * next.trueQuality) * r.uniform(0.7, 1.4));
-    next.driftMu = -0.011 + 0.05 * next.trueQuality + r.normal(0, 0.006);
-    next.breakoutP = 0.0025 + 0.012 * next.trueQuality;
-
-    // Same claim value per contract as before, so the quote stands.
-    const pvBefore = dcf(estimateInputs(a)).pv;
-    const pvAfter = dcf(estimateInputs(next)).pv;
-    const ratio = pvBefore > 0 && Number.isFinite(pvAfter / pvBefore) ? pvAfter / pvBefore : k;
-    next.unitScale = Math.max(1, a.unitScale * ratio);
+    const { k, next } = rescaleListing(a, anchor, r);
 
     changes.push({
       id: a.id, k,
@@ -777,6 +847,83 @@ export async function anchorRun(runId: number): Promise<number> {
 
   console.log(`[anchor] re-anchored ${changes.length} artists in run ${runId} (${untouched.length} inactive left as they were; ${moved.length} month ranks moved)`);
   return changes.length;
+}
+
+/**
+ * Move a listing to a new audience figure without moving its price.
+ *
+ * Listeners and the hidden parameters are set for the new level; `unitScale`
+ * is rescaled by the same change in the royalty claim's value, so each
+ * contract is worth what it was a moment earlier and every open position
+ * and quote is undisturbed. Returns the multiplier applied to the listener
+ * history as well, so stored months can follow.
+ */
+export function rescaleListing(a: ArtistState, anchor: number, r: RNG): { k: number; next: ArtistState } {
+  const k = anchor / a.listeners;
+  const next: ArtistState = {
+    ...a,
+    listeners: a.listeners * k,
+    listeners30: a.listeners30 * k,
+    listeners90: a.listeners90 * k,
+    listenerTrail: a.listenerTrail.map((v) => v * k),
+  };
+  next.tier = classifyTier(next.listeners);
+  next.trueQuality = Math.min(0.98, Math.max(0.05, qualityForListeners(anchor) + r.normal(0, 0.01)));
+  next.hazardRate = Math.max(0.0002, 0.004 * Math.exp(-3.4 * next.trueQuality) * r.uniform(0.7, 1.4));
+  next.driftMu = -0.011 + 0.05 * next.trueQuality + r.normal(0, 0.006);
+  next.breakoutP = 0.0025 + 0.012 * next.trueQuality;
+
+  // Same claim value per contract as before, so the quote stands.
+  const pvBefore = dcf(estimateInputs(a)).pv;
+  const pvAfter = dcf(estimateInputs(next)).pv;
+  const ratio = pvBefore > 0 && Number.isFinite(pvAfter / pvBefore) ? pvAfter / pvBefore : k;
+  next.unitScale = Math.max(1, a.unitScale * ratio);
+  return { k, next };
+}
+
+/**
+ * Persist one listing's move to a verified size: its row, its stored
+ * history scaled with it, and every month in the run re-ranked, since the
+ * ranks are relative. The in-memory state is the caller's to update.
+ */
+export async function persistResize(
+  runId: number,
+  next: ArtistState,
+  k: number,
+  verified: { streams: number; userId: number },
+): Promise<void> {
+  const now = Date.now();
+  await prisma.$transaction(async (tx) => {
+    await tx.artist.update({
+      where: { id: next.id },
+      data: {
+        listeners: next.listeners, listeners30: next.listeners30, listeners90: next.listeners90,
+        tier: next.tier, trueQuality: next.trueQuality, hazardRate: next.hazardRate,
+        driftMu: next.driftMu, breakoutP: next.breakoutP, unitScale: next.unitScale,
+        anchoredAt: now, sizedBy: "streams",
+        verifiedStreams: verified.streams, verifiedAt: now, claimedBy: verified.userId,
+      },
+    });
+    await tx.$executeRawUnsafe(
+      `UPDATE "ArtistMonth" SET listeners = listeners * ${n(k)}, royalty = royalty * ${n(k)} WHERE artistId = ${Number(next.id)}`,
+    );
+  }, { timeout: 60_000 });
+
+  const monthRows = await prisma.artistMonth.findMany({
+    where: { artist: { runId } },
+    select: { id: true, monthKey: true, listeners: true, rank: true },
+  });
+  const ranked = monthRows.map((r) => ({ id: r.id, monthKey: r.monthKey, listeners: r.listeners, rank: r.rank, old: r.rank }));
+  rankMonths(ranked);
+  const moved = ranked.filter((r) => r.rank !== r.old);
+  await prisma.$transaction(async (tx) => {
+    for (const batch of chunk(moved, 1000)) {
+      const values = batch.map((r) => `(${r.id},${r.rank})`).join(",");
+      await tx.$executeRawUnsafe(
+        `UPDATE "ArtistMonth" SET rank = v.column2 FROM (VALUES ${values}) AS v WHERE "ArtistMonth".id = v.column1`,
+      );
+    }
+  }, { timeout: 120_000 });
 }
 
 function chunk<T>(rows: T[], size: number): T[][] {

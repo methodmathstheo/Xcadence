@@ -6,6 +6,7 @@ import { useMarket } from "@/lib/client/useMarket";
 import { SeriesChart } from "@/components/charts/SeriesChart";
 import { LiveCell } from "@/components/LiveCell";
 import { Empty, Panel, Stat, TierBadge } from "@/components/ui";
+import { ClaimPanel } from "@/components/ClaimPanel";
 import {
   AboutPanel, ArtistHeader, DiscographyPanel, TopTracksPanel, type ProfilePayload,
 } from "@/components/ArtistProfile";
@@ -266,6 +267,11 @@ export default function ArtistPage({ params }: { params: Promise<{ id: string }>
         <div className="flex flex-col gap-4">
           <TopTracksPanel profile={profile} />
           <DiscographyPanel profile={profile} />
+          <ClaimPanel
+            artistId={artistId}
+            artistName={d.artist.name}
+            verifiedStreams={profile?.provenance?.verifiedStreams ?? null}
+          />
         </div>
       </div>
 

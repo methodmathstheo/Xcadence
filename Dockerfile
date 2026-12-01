@@ -44,6 +44,8 @@ RUN apk add --no-cache su-exec \
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+# Scene lists: the underground rosters, read at boot and confirmed on Deezer.
+COPY --from=builder /app/data/scenes ./data/scenes
 
 # The Prisma CLI gets its own tree with the complete dependency graph. Copying
 # just the prisma packages into the standalone bundle looked tidier and failed

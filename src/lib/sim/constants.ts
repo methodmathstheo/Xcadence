@@ -95,4 +95,5 @@ export const EVENT_LABEL: Record<string, string> = {
   capraise: "CAP RAISE",
   debut: "DEBUT",
   market: "MARKET",
+  verified: "VERIFIED",
 };

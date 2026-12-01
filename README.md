@@ -103,10 +103,15 @@ universe on first run, and starts ticking.
 
 `ROSTER_MODE` in `.env` selects what the exchange lists.
 
-- **`real`** (default) — every established rap, R&B and house artist (2,000+), with photographs and
-  biographies from Wikipedia, catalogues from MusicBrainz and sleeves from the
-  Cover Art Archive. No API keys required. A background pass fills the cache in
-  a couple of hours at MusicBrainz's one-request-per-second limit.
+- **`real`** (default) — every established rap, R&B and house artist (2,000+)
+  with a public audience figure, plus the UK and US underground rap and house
+  scenes from the lists in `data/scenes/` (compiled from scene press and
+  community sources, each name with the source that names it) extended one
+  step along Deezer's related-artist graph. Photographs, fan counts, top
+  tracks and catalogues come from Deezer's keyless public API, biographies
+  from Wikipedia, genre tags from Wikidata, with MusicBrainz and the Cover Art
+  Archive as the fallback catalogue. No API keys required. A background pass
+  fills the cache in under an hour.
 - **`demo`** — generated names, no real people, and no outbound requests at
   all. The market, the engine and every quantitative tool behave identically;
   only the names and the profile lookups change. Demo mode also restores
@@ -119,6 +124,24 @@ counts, royalties, prices, tier, volatility, and events such as *dropped by
 label* — is output from a seeded random number generator and describes nobody.
 Artist pages separate the two under their own headings.
 
+### Where an opening size comes from
+
+The one measured input is the size a listing opens at, and every artist page
+says which route set it:
+
+- **listeners** — the artist's Spotify monthly listeners, from the public
+  rankings at kworb.net (500,000-listener floor), refreshed weekly.
+- **fans** — below that floor, the Deezer fan count converted by a log-log line
+  fitted weekly through the artists that appear in both the rankings and
+  Deezer. An estimate, and labelled as one.
+- **streams** — an independent artist's own DistroKid earnings report,
+  uploaded from their listing page ("Claim this listing") and approved by the
+  venue owner on the inspector page. The file is read for stream counts by
+  month and by store and discarded; earnings, ISRCs and countries are never
+  stored. On approval the listing moves to the verified size at once with its
+  price held, so open positions are untouched.
+- **generated** — no figure on any route.
+
 ### Deployment
 
 ```bash
@@ -127,10 +150,10 @@ docker run -p 3000:3000 -v xcadence-data:/data xcadence
 ```
 
 The image defaults to `ROSTER_MODE=real`. On first boot it works through the
-roster at MusicBrainz's one-request-per-second limit — roughly nine minutes —
-so photographs and discographies fill in progressively while the market runs
-normally. The cache lives on the mounted volume, so redeploys against the same
-volume start warm.
+roster at Deezer's rate, so photographs and discographies fill in
+progressively while the market runs normally; the scene lists are confirmed
+against Deezer over the first hour and listed as they clear. The cache lives
+on the mounted volume, so redeploys against the same volume start warm.
 
 Every page carries a disclosure naming which fields are genuine and stating
 that all market data is generated. Set `ROSTER_MODE=demo` if you would rather
@@ -169,7 +192,9 @@ interesting part:
 
 ## Licence and attribution
 
-Artist biographies and photographs come from Wikipedia (CC BY-SA), catalogue
+Artist biographies come from Wikipedia (CC BY-SA); photographs, fan counts,
+top tracks and catalogues from Deezer's public API (names and figures are
+stored, images are only linked, as its terms require); fallback catalogue
 data from MusicBrainz (CC0) and cover art from the Cover Art Archive. Artist
 pages link back to the source for each. No affiliation with, or endorsement by,
 any artist named in `real` mode is implied.

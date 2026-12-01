@@ -41,6 +41,8 @@ export const LIMITS = {
   offerings: { capacity: 30, perMs: 60_000 },
   /** Profile reads can trigger an outbound lookup on a cache miss. */
   profile: { capacity: 120, perMs: 60_000 },
+  /** Report uploads, per account. Each one is parsed in full; five an hour is plenty. */
+  claims: { capacity: 5, perMs: 60 * 60_000 },
   /** Everything under /api from one address, as a backstop. */
   api: { capacity: 600, perMs: 60_000 },
 } as const satisfies Record<string, Limit>;
