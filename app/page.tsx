@@ -47,13 +47,13 @@ const art = (slug: string, title: string): ResolvedMedia => ({
   location: "THEOELWELL",
 });
 const artwork = [
-  art("rooftop-98a", "Rooftop"),
+  art("rooftop", "Rooftop"),
   art("low-tide", "Low Tide"),
   art("cockle-sigil", "Cockle Sigil"),
   art("estuary-chart", "Estuary Chart"),
   art("torn-net", "Torn Net"),
   art("cockle-sheds", "Cockle Sheds"),
-  art("create-98", "Create 98"),
+  art("create", "Create 98"),
   art("colour-block-type", "Colour Block"),
 ];
 
