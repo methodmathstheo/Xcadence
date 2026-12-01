@@ -39,6 +39,16 @@ for (const u of ["https://www.lqdf.co.uk", "https://web-production-e893ec.up.rai
     console.log("GET FAILED", u, String(e));
   }
 }
+// The other live sites: which protective headers each one sends.
+for (const u of ["https://henryhamilton-web-production.up.railway.app/", "https://xcadencemusic.ai/", "https://www.ascendmarkets.co.uk/"]) {
+  try {
+    const r = await fetch(u, { redirect: "follow" });
+    const has = (h) => (r.headers.get(h) ? "yes" : "NO");
+    console.log("site", u, r.status, "| csp", has("content-security-policy"), "| hsts", has("strict-transport-security"), "| frame", has("x-frame-options"), "| nosniff", has("x-content-type-options"), "| powered-by", r.headers.get("x-powered-by") || "hidden");
+  } catch (e) {
+    console.log("site FAILED", u, String(e));
+  }
+}
 const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 const targets = [["section", 0], ["#websites", -60], ["#methodmaths", -60], ["#methodmaths", 760], ["#methodmaths", 1400], ["#dj", -80], ["#music", -160], ["#follow", -60]];
 for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
@@ -67,6 +77,31 @@ for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
   }));
   console.log(tag, JSON.stringify(info));
   console.log(tag, "policy violations:", JSON.stringify(blocked));
+  await page.close();
+}
+// Henry's site under its new policy: nothing blocked, SoundCloud player still framed.
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+  const blocked = [];
+  page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) blocked.push(m.text().slice(0, 160)); });
+  await page.goto("https://henryhamilton-web-production.up.railway.app/", { waitUntil: "networkidle2", timeout: 60000 });
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < total; y += 500) {
+    await page.evaluate((yy) => window.scrollTo(0, yy), y);
+    await new Promise((r) => setTimeout(r, 80));
+  }
+  await new Promise((r) => setTimeout(r, 2500));
+  const info = await page.evaluate(() => ({
+    frames: [...document.querySelectorAll("iframe")].map((f) => f.src.slice(0, 34)),
+    broken: [...document.images].filter((im) => im.complete && im.naturalWidth === 0).length,
+    videos: [...document.querySelectorAll("video")].filter((v) => v.readyState >= 2).length + "/" + document.querySelectorAll("video").length,
+  }));
+  const sc = page.frames().filter((f) => f.url().includes("soundcloud.com")).length;
+  console.log("henry", JSON.stringify(info), "soundcloud frames loaded:", sc, "policy violations:", JSON.stringify(blocked));
+  await page.evaluate(() => document.querySelector("iframe")?.scrollIntoView({ block: "center" }));
+  await new Promise((r) => setTimeout(r, 1500));
+  await page.screenshot({ path: "out/verify/henry_listen.jpg", type: "jpeg", quality: 74 });
   await page.close();
 }
 await browser.close();
