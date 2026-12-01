@@ -15,6 +15,17 @@ if [ "$MODE" = "verify" ]; then
   exit 0
 fi
 
+if [ "$MODE" = "igprobe" ]; then
+  # What Instagram's public profile embed returns to a server address, to see which figures it still carries.
+  mkdir -p out/probe
+  for h in methodmaths theoelwell prodtagyourit; do
+    code=$(curl -sL --max-time 30 -A "$UA" -H "accept-language: en-GB,en;q=0.9" -o "out/probe/ig_$h.html" -w '%{http_code} %{url_effective}' "https://www.instagram.com/$h/embed/")
+    echo "ig $h $code bytes=$(stat -c%s "out/probe/ig_$h.html" 2>/dev/null)"
+    grep -o -i '.\{70\}follower.\{90\}' "out/probe/ig_$h.html" | head -4
+  done
+  exit 0
+fi
+
 if [ "$MODE" = "assets" ]; then
   mkdir -p out/brand out/sites out/reels
   SQ="https://images.squarespace-cdn.com/content/v1/5efaf8e1d4e1c66f26efd8d2"

@@ -13,6 +13,8 @@ const tabs = [
 export default function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-ink/85 to-transparent">
+      {/* Softens whatever scrolls underneath so the links stay readable; fades out with the gradient. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_45%,transparent)]" />
       <nav className="flex items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
         <a href="/" className="display text-2xl leading-none text-bone">TE</a>
         <ul className="flex items-center gap-3 sm:gap-7">
