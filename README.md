@@ -8,3 +8,11 @@ Personal portfolio. Next.js 16 + Tailwind 4, deployed on Railway (project TheoEl
 - Media lives on the Railway volume at /data/media and is served by `app/media/instagram/[file]/route.ts`.
 - Album artwork: upload `album-artwork.jpg` to the volume and the Music section shows it automatically in place of the typographic cover.
 - Accent colour: `--color-acid` in `app/globals.css`.
+
+## Live figures
+
+The Follow section and the Methodmaths follower count read `/api/stats` and refresh each minute. `lib/live.ts` reads the public pages on the server (cached 15 minutes), falls back to figures pushed to the volume (`POST /api/stats` with the `INGEST_KEY` header, body `{"figures": {"mm": 17049, "ig": 1658, "prod": 44, "prodReelViews": 652, "ttViews": 44066, "ttFollowers": 704}}`), then to the snapshot in `content/socials.json`. A source that refuses the server is left alone for six hours. Start-up logs show which sources answered (`[live] ...`).
+
+## Brand images, screenshots and reels
+
+`.github/workflows/assets.yml` runs `scripts/fetch_assets.sh` on a GitHub runner whenever `scripts/assets.mode` changes, and pushes the results to the scratch branch `theoelwell-assets` (never the site branch). Mode `assets` fetches the Methodmaths logo and product shot, screenshots of live sites and the Methodmaths short videos; mode `verify` screenshots this site section by section and prints its live figures. Optimised copies live in `public/brand`, `public/sites` and `public/reels`.

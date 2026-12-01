@@ -1,0 +1,29 @@
+{
+  "url": "https://www.methodmaths.info/start",
+  "instagram": "https://www.instagram.com/methodmaths/",
+  "tiktok": "https://www.tiktok.com/@methodmathsai",
+  "line": "Exam practice that shows its working.",
+  "facts": [
+    ["120", "Pearson GCSE papers"],
+    ["40", "KS1 and KS2 SATs papers"],
+    ["12", "CSSE 11+ shadow papers"],
+    ["15 years", "in schools"]
+  ],
+  "reels": [
+    {
+      "id": "7698590990973603104",
+      "title": "Struggling to help with maths homework?",
+      "seconds": 21
+    },
+    {
+      "id": "7697536867935243552",
+      "title": "Can you solve it? A 3 mark GCSE ratio question",
+      "seconds": 13
+    },
+    {
+      "id": "7697510358059191584",
+      "title": "Every paper. Zero printing.",
+      "seconds": 9
+    }
+  ]
+}

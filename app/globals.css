@@ -32,6 +32,8 @@
   --color-xc-dim: #b3b6c8;
   --color-xc-mute: #7f8499;
   --color-xc-accent: #8f84d3;
+  --color-xc-line-2: #3d4359;
+  --font-xcmono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
   --font-fraktur: "UnifrakturCook", "Old English Text MT", serif;
   --font-grotesk: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -143,10 +145,73 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .drift, .rise, .ticker, .pulse { animation: none !important; }
+  .drift, .rise, .ticker, .pulse, .xc-pulse { animation: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
 }
 
 .dusk { background: linear-gradient(180deg, #050505 0%, #1f3580 46%, #642e8a 76%, #8d1925 100%); }
 .dusk-band { background: linear-gradient(90deg, #1f3580 0%, #642e8a 50%, #8d1925 100%); }
+/* The hero keeps the album sky, then sinks to black at the foot so it runs into the page below. */
+.dusk-hero { background: linear-gradient(180deg, #050505 0%, #1f3580 40%, #642e8a 66%, #8d1925 86%, #2b080d 96%, #050505 100%); }
+
+/* One dark canvas. The album colours are kept at full strength as light sources (glows, bars, chips, buttons)
+   and as deep tones for the ground of each band. A band opens in the tone of the band above it and settles
+   into its own, so colours run into each other across section edges instead of meeting in a hard line. */
+:root {
+  --t-ink: #050505;
+  --t-xc: #161825;
+  --t-navy: #111c44;
+  --t-green: #0a3d2a;
+  --t-purple: #3a1c50;
+  --t-red: #521017;
+}
+.band {
+  position: relative;
+  isolation: isolate;
+  margin-top: -1px; /* overlaps the band above by a pixel, in the same colour, so no hairline can show between them */
+  background-color: var(--tone);
+  background-image:
+    radial-gradient(var(--glow-size, 60% 44%) at var(--glow-at, 80% 46%), var(--glow, transparent) 0%, transparent 72%),
+    linear-gradient(180deg, var(--from) 0, var(--tone) var(--blend, 24rem));
+  background-repeat: no-repeat;
+}
+/* Fine grain over each band: keeps long dark gradients from banding. */
+.band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.band-xc { --from: var(--t-ink); --tone: var(--t-xc); --glow: rgb(31 53 128 / 0.5); --glow-at: 50% 30%; --glow-size: 70% 34%; }
+.band-navy { --from: var(--t-xc); --tone: var(--t-navy); --glow: rgb(31 53 128 / 0.75); --glow-at: 82% 44%; }
+.band-green { --from: var(--t-navy); --tone: var(--t-green); --glow: rgb(14 106 70 / 0.7); --glow-at: 18% 40%; }
+.band-purple { --from: var(--t-green); --tone: var(--t-purple); --glow: rgb(100 46 138 / 0.75); --glow-at: 80% 46%; }
+/* Music opens in the purple above, burns red behind the title, then falls to black for the covers. */
+.band-red {
+  --tone: var(--t-ink);
+  background-image:
+    radial-gradient(64% 19rem at 76% 21rem, rgb(141 25 37 / 0.7) 0%, transparent 72%),
+    linear-gradient(180deg, var(--t-purple) 0, var(--t-red) 18rem, var(--t-red) 28rem, var(--t-ink) 58rem);
+}
+
+/* Xcadence terminal */
+@keyframes xc-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.xc-pulse { animation: xc-pulse 1.6s ease-in-out infinite; }
+
+/* Methodmaths: the faint grid its own site uses behind its panels. */
+.tech-grid {
+  background-image:
+    linear-gradient(rgb(236 232 222 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(236 232 222 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: 22px 22px;
+  mask-image: radial-gradient(62% 56% at 50% 50%, black, transparent);
+}

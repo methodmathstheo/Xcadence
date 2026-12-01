@@ -1,4 +1,7 @@
-/* The Xcadence section, drawn in Xcadence's own brand: ground, accent, Space Grotesk, ledger-bar mark. */
+import XcadenceTerminal, { type Emerging } from "@/components/XcadenceTerminal";
+
+/* The Xcadence section, drawn in Xcadence's own brand: ground, accent, Space Grotesk, ledger-bar mark,
+   and the terminal from its landing page. */
 const BARS = [
   { h: 0.42, c: "#9497a9" },
   { h: 0.59, c: "#b3b6c8" },
@@ -19,11 +22,18 @@ function Mark({ height = 20 }: { height?: number }) {
 }
 
 const URL = "https://xcadencemusic.ai";
-const LABEL = "font-mono text-[11px] font-medium uppercase tracking-[0.08em]";
+const LABEL = "font-xcmono text-[11px] font-medium uppercase tracking-[0.08em]";
+
+/* Shown on the terminal as emerging artists. */
+const EMERGING: Emerging[] = [
+  { name: "THEOELWELL", note: "Essex · The St(art) 03.03.27", src: "/media/instagram/profile.jpg" },
+  { name: "Travy", note: "Rap · Ireland" },
+  { name: "Elzzz", note: "Rap · Ireland" },
+];
 
 export default function XcadenceBlock() {
   return (
-    <section id="xcadence" className="scroll-mt-12 bg-xc-ground px-5 py-20 font-grotesk text-xc-fg sm:py-28">
+    <section id="xcadence" className="band band-xc scroll-mt-12 overflow-hidden px-5 py-20 font-grotesk text-xc-fg sm:py-28">
       <div className="reveal mx-auto flex max-w-[1080px] flex-col items-center text-center">
         <a href={URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5">
           <Mark height={22} />
@@ -44,17 +54,21 @@ export default function XcadenceBlock() {
           <a href={URL} target="_blank" rel="noreferrer" className="rounded-full bg-xc-accent px-6 py-2.5 text-[13px] font-semibold text-xc-ground transition-opacity hover:opacity-90">
             Open an account
           </a>
-          <a href={URL} target="_blank" rel="noreferrer" className="rounded-full border border-[#3d4359] px-6 py-2.5 text-[13px] text-xc-dim transition-colors hover:border-xc-accent hover:text-xc-fg">
+          <a href={URL} target="_blank" rel="noreferrer" className="rounded-full border border-xc-line-2 px-6 py-2.5 text-[13px] text-xc-dim transition-colors hover:border-xc-accent hover:text-xc-fg">
             Try as a guest
           </a>
         </div>
         <p className={`${LABEL} mt-5 !text-[9px] text-xc-mute`}>Guest access asks for nothing at all · xcadencemusic.ai</p>
       </div>
 
+      <div className="reveal mx-auto mt-14 max-w-[1080px] sm:mt-16">
+        <XcadenceTerminal artist="Playboi Carti" genre="Rage" start={10.61} emerging={EMERGING} />
+      </div>
+
       <div className="reveal mx-auto mt-14 grid max-w-[1080px] grid-cols-2 gap-px bg-xc-line md:grid-cols-4">
         {[["398", "artists listed"], ["36 months", "of seeded history"], ["32", "algorithmic traders"], ["100.0k", "opening credits"]].map(([figure, label]) => (
           <div key={label} className="bg-xc-ground px-4 py-5 text-center">
-            <div className="font-mono text-xl tabular-nums sm:text-2xl">{figure}</div>
+            <div className="font-xcmono text-xl tabular-nums sm:text-2xl">{figure}</div>
             <div className={`${LABEL} mt-1 !text-[9px] text-xc-mute`}>{label}</div>
           </div>
         ))}
@@ -69,11 +83,11 @@ export default function XcadenceBlock() {
           <div key={title} className="bg-xc-ground p-5 text-left">
             <Mark height={11} />
             <h3 className="mt-3.5 text-[15px] font-medium">{title}</h3>
-            <p className="mt-2 font-mono text-[11px] leading-relaxed text-xc-mute">{body}</p>
+            <p className="mt-2 font-xcmono text-[11px] leading-relaxed text-xc-mute">{body}</p>
           </div>
         ))}
       </div>
-      <p className="mx-auto mt-8 max-w-[1080px] text-center font-mono text-[10px] leading-relaxed text-xc-mute">
+      <p className="mx-auto mt-8 max-w-[1080px] text-center font-xcmono text-[10px] leading-relaxed text-xc-mute">
         Founded and built by Theo Elwell. All prices and figures are simulated. A virtual currency sandbox, not a financial product.
       </p>
     </section>

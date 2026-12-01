@@ -1,6 +1,8 @@
 const tabs = [
   { href: "/#work", label: "Work", cls: "" },
   { href: "/#xcadence", label: "Xcadence", cls: "" },
+  { href: "/#websites", label: "Sites", cls: "hidden sm:block" },
+  { href: "/#methodmaths", label: "Maths", cls: "hidden md:block" },
   { href: "/#dj", label: "DJ", cls: "" },
   { href: "/#music", label: "Music", cls: "" },
   { href: "/gallery", label: "Gallery", cls: "hidden sm:block" },

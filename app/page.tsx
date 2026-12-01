@@ -1,14 +1,16 @@
 import { featuredMedia, posts, profile, resolveMedia, type ResolvedMedia } from "@/lib/content";
+import mm from "@/content/methodmaths.json";
 import FeaturedStrip from "@/components/FeaturedStrip";
 import Ticker from "@/components/Ticker";
-import Socials from "@/components/Socials";
+import Socials, { LiveCount } from "@/components/Socials";
 import MediaGrid from "@/components/MediaGrid";
 import LoopClip from "@/components/LoopClip";
 import Artwork from "@/components/Artwork";
 import XcadenceBlock from "@/components/XcadenceBlock";
+import Reels from "@/components/Reels";
 
 /* One colour per thing, taken from The St(art) artwork:
-   dark blue = Xcadence, tech and markets · dark green = Methodmaths · purple = DJ and nights · red = music. */
+   dark blue = Xcadence, tech and websites · dark green = Methodmaths · purple = DJ and nights · red = music. */
 type Tone = "navy" | "green" | "purple" | "red";
 const DOT: Record<Tone, string> = { navy: "bg-navy-hi", green: "bg-green-hi", purple: "bg-purple-hi", red: "bg-red-hi" };
 const BAR: Record<Tone, string> = { navy: "bg-album-navy", green: "bg-album-green", purple: "bg-album-purple", red: "bg-album-red" };
@@ -17,20 +19,29 @@ const HOVER: Record<Tone, string> = { navy: "hover:text-navy-hi", green: "hover:
 
 const XC = "https://xcadencemusic.ai";
 const HENRY = "https://henryhamilton-web-production.up.railway.app";
+const ASCEND = "https://www.ascendmarkets.co.uk";
+const MM = mm.url;
 
 const work: { tone: Tone; name: string; role: string; year: string; href: string | null; text: string }[] = [
   { tone: "navy", name: "Xcadence", role: "Founder", year: "2026 to now", href: XC, text: "xcadencemusic.ai. A simulated exchange for artist royalty shares: an automated market maker, 398 listed artists and a quant lab. Designed and built end to end." },
-  { tone: "green", name: "Methodmaths", role: "Chief Operations Officer", year: "2025 to now", href: "https://methodmaths.info", text: "Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side." },
+  { tone: "green", name: "Methodmaths", role: "Chief Operations Officer", year: "2025 to now", href: MM, text: "Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side." },
+  { tone: "navy", name: "Websites", role: "Design and build for other people", year: "2026", href: "#websites", text: "Sites for other people: house DJ Henry Hamilton, comedy creator Two Pump Tom and the LQDF student fund." },
   { tone: "purple", name: "DJ", role: "House, rap and RnB", year: "2026", href: "#dj", text: "Played Tape London for a friend's album release. Based across Essex, Notts / Loughborough and London." },
   { tone: "purple", name: "99 Regent Street", role: "Promoter", year: "2026", href: "#dj", text: "Promoter for the Mayfair nightclub. Guest list and tables." },
   { tone: "purple", name: "Method Music", role: "Founder", year: "2026", href: "https://www.instagram.com/methodmusicessex/", text: "House, rap and RnB events across London and Essex." },
   { tone: "red", name: "The St(art)", role: "Debut album · THEOELWELL", year: "03.03.27", href: "#music", text: "Produced as prodtagyourit. Out 3 March 2027." },
-  { tone: "navy", name: "Ascend Markets", role: "Co-founder", year: "2026", href: null, text: "A weekly markets blog covering FX, equities, bonds, options and futures." },
+  { tone: "navy", name: "Ascend Markets", role: "Co-founder", year: "2026", href: ASCEND, text: "A weekly markets blog covering FX, equities, bonds, options and futures." },
   { tone: "navy", name: "LQDF", role: "Website and quant models", year: "2026", href: null, text: "Loughborough Quantitative & Discretionary Fund, a student-run paper trading fund. Built the site, member logins and the fund's quant models." },
-  { tone: "navy", name: "Websites", role: "Design and build", year: "2026", href: HENRY, text: "Sites for DJs, creators and local businesses, including house DJ Henry Hamilton." },
 ];
 
-const legend: [Tone, string][] = [["navy", "Xcadence, tech and markets"], ["green", "Methodmaths"], ["purple", "DJ and nights"], ["red", "Music"]];
+const legend: [Tone, string][] = [["navy", "Xcadence, tech and websites"], ["green", "Methodmaths"], ["purple", "DJ and nights"], ["red", "Music"]];
+
+/* Sites built for other people. */
+const sites: { name: string; kind: string; bar: string; href: string | null; shot: string | null; text: string }[] = [
+  { name: "Henry Hamilton", kind: "House DJ and producer · Essex", bar: "henry hamilton · live", href: HENRY, shot: "/sites/henry.jpg", text: "Built from his Instagram: every photo and clip, a venues page and his combined following in one place." },
+  { name: "LQDF", kind: "Student fund · Loughborough", bar: "lqdf.co.uk", href: null, shot: null, text: "Public site, sign-up and member logins for the Loughborough Quantitative & Discretionary Fund." },
+  { name: "Two Pump Tom", kind: "Comedy creator · TikTok", bar: "link in bio", href: null, shot: null, text: "A link-in-bio page with a live follower tracker." },
+];
 
 const art = (slug: string, title: string): ResolvedMedia => ({
   file: `/artwork/${slug}.jpg`,
@@ -57,9 +68,17 @@ const artwork = [
   art("colour-block-type", "Colour Block"),
 ];
 
-function Section({ n, title, children, id }: { n: string; title: string; children: React.ReactNode; id?: string }) {
+const reels = mm.reels.map((r) => ({
+  id: r.id,
+  title: r.title,
+  file: `/reels/mm_${r.id}.mp4`,
+  poster: `/reels/mm_${r.id}.jpg`,
+  url: `https://www.tiktok.com/@methodmathsai/video/${r.id}`,
+}));
+
+function Section({ n, title, children, id, first = false }: { n: string; title: string; children: React.ReactNode; id?: string; first?: boolean }) {
   return (
-    <section id={id} className="scroll-mt-12 border-t hairline px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+    <section id={id} className={`scroll-mt-12 px-5 py-16 sm:px-8 lg:px-12 lg:py-24 ${first ? "" : "border-t hairline"}`}>
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="flex items-baseline gap-4 lg:col-span-3 lg:block">
           <span className="mono reveal">{n}</span>
@@ -68,6 +87,28 @@ function Section({ n, title, children, id }: { n: string; title: string; childre
         <div className="lg:col-span-9">{children}</div>
       </div>
     </section>
+  );
+}
+
+/** A browser window around a site: a screenshot where there is one, otherwise the site's name as a poster. */
+function SiteFrame({ bar, name, shot }: { bar: string; name: string; shot: string | null }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-bone/15 bg-ink shadow-[0_30px_70px_-34px_rgba(0,0,0,0.95)] transition-colors group-hover:border-navy-hi/60">
+      <div className="flex items-center gap-1.5 border-b border-bone/10 px-3 py-2">
+        <span className="h-2 w-2 rounded-full bg-bone/25" />
+        <span className="h-2 w-2 rounded-full bg-bone/25" />
+        <span className="h-2 w-2 rounded-full bg-bone/25" />
+        <span className="mono ml-2 truncate !text-[10px]">{bar}</span>
+      </div>
+      {shot ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={shot} alt={`${name} website`} width={1280} height={800} loading="lazy" className="aspect-[16/10] w-full object-cover object-top" />
+      ) : (
+        <div className="dusk flex aspect-[16/10] w-full items-end p-5">
+          <span className="display text-[13vw] leading-[0.82] text-bone sm:text-6xl lg:text-5xl xl:text-6xl">{name}</span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -82,16 +123,17 @@ export default function Home() {
   const club = pick("DgGzpoOiPFk");
   const beats = ["DgVmzaoxjKy", "DgXfFHmoGhG", "Df2uU7wIy60", "DIZ_9Nyo7Le", "DH7VzfnI96p"].map((c) => pick(c));
   const feat = featuredMedia();
-  const ticker = ["Xcadencemusic.ai", "Methodmaths", "The St(art) 03.03.27", "DJ", "Tape London", "99 Regent Street", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
+  const ticker = ["Xcadencemusic.ai", "Methodmaths", "The St(art) 03.03.27", "DJ", "Websites", "Tape London", "99 Regent Street", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
   const chips: [Tone, string, string][] = [["navy", "Xcadence", "#xcadence"], ["green", "Methodmaths", "#methodmaths"], ["purple", "DJ & nights", "#dj"], ["red", "The St(art)", "#music"]];
+  const [lead, ...rest] = sites;
 
   return (
     <>
       {/* Hero */}
-      <section className="dusk grain relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
+      <section className="dusk-hero grain relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
         <div className="absolute inset-y-0 right-0 w-full lg:w-[44%] lg:[mask-image:linear-gradient(to_right,transparent,black_30%)]">
           <LoopClip src={reel.videoSrc!} poster={reel.src} start={4.2} end={9.0} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/20 lg:from-ink/70 lg:via-transparent lg:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/20 lg:from-ink/80 lg:via-transparent lg:to-transparent" />
         </div>
         <div className="relative px-5 pb-6 sm:px-8 lg:px-12 lg:pb-8">
           <div className="rise rise-1 mb-5 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -124,13 +166,14 @@ export default function Home() {
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">LinkedIn ↗</a>
           </div>
         </div>
-        <Ticker items={ticker} className="relative mt-6 bg-ink/70 backdrop-blur-sm" />
+        <Ticker items={ticker} className="relative mt-6 bg-ink/55 backdrop-blur-sm" />
       </section>
 
       {/* About */}
-      <Section n="01" title="About">
+      <Section n="01" title="About" first>
         <p className="reveal max-w-3xl text-2xl leading-[1.25] text-bone sm:text-3xl lg:text-[2.6rem] lg:leading-[1.15]">
-          I build things and put them in front of people: a music royalties exchange, a maths platform, club nights, websites and records.
+          I build things and put them in front of people: a music royalties exchange, a maths platform, club nights, records,
+          and websites for other people.
         </p>
         <p className="reveal mt-8 max-w-xl text-base leading-relaxed text-bone-2">
           Founder of Xcadence, operations at Methodmaths, producer as prodtagyourit, DJ and club promoter, and an economics
@@ -177,36 +220,112 @@ export default function Home() {
       {/* Xcadence: dark blue, in its own brand */}
       <XcadenceBlock />
 
-      {/* Methodmaths: dark green */}
-      <section id="methodmaths" className="scroll-mt-12 bg-album-green px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
+      {/* Websites for other people: dark blue */}
+      <section id="websites" className="band band-navy scroll-mt-12 overflow-hidden px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <p className="mono reveal !text-bone/80">Chief Operations Officer · 2025 to now</p>
-            <h2 className="display reveal mt-4 text-[17vw] leading-[0.82] sm:text-[12vw] lg:text-[9vw]">Methodmaths</h2>
+          <div className="lg:col-span-5">
+            <p className="mono reveal !text-navy-hi">Design and build · 2026</p>
+            <h2 className="display reveal mt-4 text-[17vw] leading-[0.82] sm:text-[12vw] lg:text-[8vw]">Websites</h2>
+            <p className="reveal mt-6 max-w-md text-lg leading-snug">
+              I design and build websites for other people: DJs, creators and student funds so far. Design, build, hosting and
+              the content pipeline, start to finish.
+            </p>
+            <a href={profile.instagram} target="_blank" rel="noreferrer" className="mono reveal mt-8 inline-flex w-fit items-center gap-3 bg-bone px-6 py-4 !text-ink transition-opacity hover:opacity-85">
+              Want a site? DM @theoelwell →
+            </a>
+            <p className="mono reveal mt-8 leading-relaxed">
+              My own builds:{" "}
+              <a href={XC} target="_blank" rel="noreferrer" className="!text-bone/80 hover:!text-navy-hi">xcadencemusic.ai ↗</a>{" · "}
+              <a href={ASCEND} target="_blank" rel="noreferrer" className="!text-bone/80 hover:!text-navy-hi">ascendmarkets.co.uk ↗</a>{" · "}
+              this site
+            </p>
           </div>
-          <div className="reveal flex flex-col justify-end lg:col-span-5">
-            <p className="text-lg leading-snug">
+          <div className="grid gap-8 sm:grid-cols-2 lg:col-span-7">
+            {[lead, ...rest].map((s, i) => {
+              const body = (
+                <>
+                  <SiteFrame bar={s.bar} name={s.name} shot={s.shot} />
+                  <div className="mt-4 flex flex-col gap-1.5 xl:flex-row xl:items-baseline xl:justify-between xl:gap-4">
+                    <h3 className="display text-2xl transition-colors group-hover:text-navy-hi sm:text-3xl">{s.name}{s.href ? " ↗" : ""}</h3>
+                    <span className="mono !text-navy-hi">{s.kind}</span>
+                  </div>
+                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-bone/75">{s.text}</p>
+                </>
+              );
+              const cls = `reveal group block ${i === 0 ? "sm:col-span-2" : ""}`;
+              return s.href ? (
+                <a key={s.name} href={s.href} target="_blank" rel="noreferrer" className={cls}>{body}</a>
+              ) : (
+                <div key={s.name} className={cls}>{body}</div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Methodmaths: dark green, with its own logo, product and reels */}
+      <section id="methodmaths" className="band band-green scroll-mt-12 overflow-hidden px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
+        <div aria-hidden className="tech-grid pointer-events-none absolute inset-0 -z-[1]" />
+        <div className="reveal flex flex-wrap items-center justify-between gap-4">
+          <a href={MM} target="_blank" rel="noreferrer" className="inline-block rounded-md bg-white px-4 py-2.5 transition-opacity hover:opacity-90">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/methodmaths-logo.webp" alt="Methodmaths, interactive practice papers" width={900} height={197} className="h-9 w-auto sm:h-11" />
+          </a>
+          <p className="mono !text-bone/80">Chief Operations Officer · 2025 to now</p>
+        </div>
+        <div className="mt-10 grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h2 className="display reveal text-[15vw] leading-[0.82] sm:text-[12vw] lg:text-[9vw]">Methodmaths</h2>
+            <p className="reveal mt-6 max-w-xl text-2xl leading-tight sm:text-3xl">{mm.line}</p>
+            <p className="reveal mt-5 max-w-xl text-base leading-relaxed text-bone/80">
               Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side: finding
               customers, pricing, Meta ads, school and conference sales, and AI features that point each student at the topics
               they most need.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href="https://methodmaths.info" target="_blank" rel="noreferrer" className="mono inline-flex w-fit items-center gap-3 bg-bone px-6 py-4 !text-ink transition-opacity hover:opacity-85">
-                methodmaths.info →
+            <dl className="reveal mt-8 grid max-w-xl grid-cols-2 gap-px bg-bone/15 sm:grid-cols-4">
+              {mm.facts.map(([figure, label]) => (
+                <div key={label} className="bg-[#06281b] px-3 py-4">
+                  <dt className="display text-3xl text-green-hi">{figure}</dt>
+                  <dd className="mono mt-2 !text-bone/75">{label}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="reveal mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <a href={MM} target="_blank" rel="noreferrer" className="mono inline-flex w-fit items-center gap-3 bg-bone px-6 py-4 !text-ink transition-opacity hover:opacity-85">
+                Start a free 7-day trial →
               </a>
-              <a href="https://www.instagram.com/methodmaths/" target="_blank" rel="noreferrer" className="mono !text-bone hover:underline">
-                17,049 followers on Instagram ↗
+              <a href={mm.instagram} target="_blank" rel="noreferrer" className="mono !text-bone hover:underline">
+                <LiveCount id="mm" /> followers on Instagram ↗
               </a>
             </div>
+          </div>
+          <figure className="reveal lg:col-span-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/methodmaths-ipad.webp" alt="A Methodmaths GCSE question on an iPad, each step of the working marked" width={1200} height={875} loading="lazy" className="w-full drop-shadow-[0_30px_45px_rgba(0,0,0,0.55)]" />
+            <figcaption className="mono mt-3 !text-bone/70">A real Methodmaths question, marked step by step</figcaption>
+          </figure>
+        </div>
+        <div className="mt-16 grid gap-8 lg:grid-cols-12">
+          <div className="reveal lg:col-span-3">
+            <p className="mono !text-green-hi">Reels</p>
+            <h3 className="display mt-3 text-4xl sm:text-5xl">On the feed</h3>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-bone/75">Short videos from the Methodmaths channels, in the brand's own colours.</p>
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+              <a href={mm.instagram} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">Instagram ↗</a>
+              <a href={mm.tiktok} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">TikTok ↗</a>
+            </div>
+          </div>
+          <div className="reveal lg:col-span-9">
+            <Reels reels={reels} />
           </div>
         </div>
       </section>
 
       {/* DJ and nights: purple */}
-      <section id="dj" className="scroll-mt-12 bg-album-purple px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
+      <section id="dj" className="band band-purple scroll-mt-12 overflow-hidden px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="mono reveal !text-bone/80">DJ · Promoter · Events</p>
+            <p className="mono reveal !text-purple-hi">DJ · Promoter · Events</p>
             <h2 className="display reveal mt-4 text-[17vw] leading-[0.82] sm:text-[12vw] lg:text-[9vw]">
               DJ &amp; nights
             </h2>
@@ -216,7 +335,7 @@ export default function Home() {
                 ["99 Regent Street", "Promoter, Mayfair. Guest list and tables"],
                 ["Method Music", "Founder. House, rap and RnB events"],
               ].map(([a, b]) => (
-                <li key={a} className="flex flex-col gap-1 border-b border-bone/25 py-4 sm:flex-row sm:items-baseline sm:justify-between">
+                <li key={a} className="flex flex-col gap-1 border-b border-bone/20 py-4 sm:flex-row sm:items-baseline sm:justify-between">
                   <span className="display text-2xl sm:text-3xl">{a}</span>
                   <span className="mono !text-bone/80">{b}</span>
                 </li>
@@ -224,7 +343,7 @@ export default function Home() {
             </ol>
           </div>
           <div className="reveal flex flex-col justify-end gap-6 lg:col-span-5">
-            <video src={club.videoSrc!} poster={club.src} muted loop playsInline autoPlay preload="metadata" className="aspect-[4/3] w-full object-cover" />
+            <video src={club.videoSrc!} poster={club.src} muted loop playsInline autoPlay preload="metadata" className="aspect-[4/3] w-full rounded-lg border border-bone/15 object-cover" />
             <p className="text-lg leading-snug">
               House, rap and RnB. Based across Essex, Notts / Loughborough and London.
             </p>
@@ -236,15 +355,15 @@ export default function Home() {
       </section>
 
       {/* Music: red, the album */}
-      <section id="music" className="scroll-mt-12 border-t-[6px] border-album-red px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+      <section id="music" className="band band-red scroll-mt-12 overflow-hidden px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
         <div className="reveal flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="mono">Debut album · THEOELWELL</p>
+            <p className="mono !text-bone/80">Debut album · THEOELWELL</p>
             <h2 className="mt-2 font-fraktur text-[19vw] font-bold leading-[0.95] text-bone sm:text-8xl lg:text-9xl">The St(art)</h2>
           </div>
           <div className="pb-3 text-right">
             <p className="display text-4xl text-red-hi sm:text-5xl">03/03/27</p>
-            <p className="mono mt-2">Leigh-on-Sea · Essex</p>
+            <p className="mono mt-2 !text-bone/80">Leigh-on-Sea · Essex</p>
           </div>
         </div>
         <div className="dusk-band reveal mb-8 mt-6 h-1.5 w-full" />

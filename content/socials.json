@@ -13,7 +13,8 @@
       "url": "https://www.instagram.com/methodmaths/",
       "value": 17049,
       "unit": "followers",
-      "extra": null
+      "extraValue": null,
+      "extraUnit": null
     },
     {
       "id": "ig",
@@ -23,7 +24,8 @@
       "url": "https://www.instagram.com/theoelwell/",
       "value": 1658,
       "unit": "followers",
-      "extra": null
+      "extraValue": null,
+      "extraUnit": null
     },
     {
       "id": "tt",
@@ -33,7 +35,8 @@
       "url": "https://www.tiktok.com/@theoelwell",
       "value": 44066,
       "unit": "views",
-      "extra": "704 followers"
+      "extraValue": 704,
+      "extraUnit": "followers"
     },
     {
       "id": "prod",
@@ -43,7 +46,8 @@
       "url": "https://www.instagram.com/prodtagyourit/",
       "value": 44,
       "unit": "followers",
-      "extra": "652 reel views"
+      "extraValue": 652,
+      "extraUnit": "reel views"
     },
     {
       "id": "xc",
@@ -53,7 +57,8 @@
       "url": "https://xcadencemusic.ai",
       "value": 398,
       "unit": "artists listed",
-      "extra": null
+      "extraValue": null,
+      "extraUnit": null
     },
     {
       "id": "li",
@@ -63,8 +68,8 @@
       "url": "https://www.linkedin.com/in/theodoreelwell",
       "value": null,
       "unit": "",
-      "extra": null
+      "extraValue": null,
+      "extraUnit": null
     }
-  ],
-  "insights": []
+  ]
 }

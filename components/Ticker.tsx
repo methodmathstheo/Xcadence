@@ -6,7 +6,7 @@ export default function Ticker({ items, className = "" }: { items: string[]; cla
         {row.map((t, i) => (
           <span key={i} className="display flex items-center text-2xl text-bone sm:text-3xl">
             <span className="px-6">{t}</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-acid" />
+            <span className="h-1.5 w-1.5 rounded-full bg-red-hi" />
           </span>
         ))}
       </div>

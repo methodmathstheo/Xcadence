@@ -16,7 +16,8 @@ export default function Footer() {
             <p className="mono mb-4">Build</p>
             <ul className="space-y-2 text-sm">
               <li><a className={L} href={profile.xcadence} target="_blank" rel="noreferrer">xcadencemusic.ai ↗</a></li>
-              <li><a className={L} href="https://methodmaths.info" target="_blank" rel="noreferrer">methodmaths.info ↗</a></li>
+              <li><a className={L} href="https://www.methodmaths.info/start" target="_blank" rel="noreferrer">methodmaths.info ↗</a></li>
+              <li><a className={L} href="/#websites">Websites for others ↓</a></li>
             </ul>
           </div>
           <div>

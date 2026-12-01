@@ -1,9 +1,9 @@
 name: Fetch brand assets and site screenshots
-# Runs when the fetch script changes. Results go to the scratch branch theoelwell-assets, never to the site branch.
+# Runs when scripts/assets.mode changes. Results go to the scratch branch theoelwell-assets, never to the site branch.
 on:
   push:
     branches: [theoelwell-site]
-    paths: [scripts/fetch_assets.sh, .github/workflows/assets.yml]
+    paths: [scripts/assets.mode]
 permissions:
   contents: write
 jobs:
