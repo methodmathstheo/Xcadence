@@ -154,7 +154,7 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .drift, .rise, .ticker, .pulse, .xc-pulse { animation: none !important; }
+  .drift, .rise, .ticker, .pulse, .xc-pulse, .lb-in-right, .lb-in-left { animation: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
 }
@@ -209,6 +209,18 @@ body {
     radial-gradient(64% 19rem at 76% 21rem, rgb(141 25 37 / 0.7) 0%, transparent 72%),
     linear-gradient(180deg, var(--t-green) 0, #0d1611 9rem, var(--t-red) 22rem, var(--t-red) 29rem, var(--t-ink) 58rem);
 }
+
+/* Photo viewer: the next frame slides in from the side it was swiped from. */
+@keyframes lb-in-right {
+  from { transform: translateX(12%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes lb-in-left {
+  from { transform: translateX(-12%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.lb-in-right { animation: lb-in-right 0.26s ease-out both; }
+.lb-in-left { animation: lb-in-left 0.26s ease-out both; }
 
 /* Xcadence terminal */
 @keyframes xc-pulse {

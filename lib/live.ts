@@ -7,7 +7,7 @@ import socials from "@/content/socials.json";
    to the volume (POST /api/stats), then the snapshot committed in content/socials.json. */
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const FRESH_MS = 15 * 60 * 1000; // a good read is served for this long before a background refresh
+const FRESH_MS = 10 * 60 * 1000; // a good read is served for this long before a background refresh
 const RETRY_MS = 6 * 60 * 60 * 1000; // a source that refuses is left alone for this long
 const STALE_MS = 24 * 60 * 60 * 1000; // a live read older than this no longer counts as live
 const MEDIA_DIR = process.env.MEDIA_DIR || "/data/media";
@@ -57,20 +57,11 @@ async function tiktok(handle: string): Promise<Partial<Record<Figure, number>>> 
   return { ttFollowers: Number(followers[1]), ttViews: [...plays.values()].reduce((a, b) => a + b, 0) };
 }
 
-/** Instagram's public embed page for a profile: follower count. */
-async function instagram(handle: string, figure: Figure): Promise<Partial<Record<Figure, number>>> {
-  const html = await page(`https://www.instagram.com/${handle}/embed/`);
-  const m = html.match(/edge_followed_by\\*"\s*:\s*\{\\*"count\\*"\s*:\s*(\d+)/);
-  if (!m) throw new Error("no follower count in the page");
-  return { [figure]: Number(m[1]) };
-}
-
 const SOURCES: Record<string, () => Promise<Partial<Record<Figure, number>>>> = {
   "tiktok @theoelwell": () => tiktok("theoelwell"),
-  "instagram @methodmaths": () => instagram("methodmaths", "mm"),
-  "instagram @theoelwell": () => instagram("theoelwell", "ig"),
-  "instagram @prodtagyourit": () => instagram("prodtagyourit", "prod"),
 };
+/* Instagram gives servers an empty page, so its follower counts are not read here. They arrive through
+   Instagram's own API when a token is set (see lib/feed.ts), which calls recordLive below. */
 
 // Kept on globalThis so the start-up read and the route handlers share one cache even when bundled apart.
 type State = { live: Map<Figure, Read>; lastTry: Map<string, { at: number; ok: boolean }>; inflight: Map<string, Promise<void>> };
@@ -116,6 +107,11 @@ function readPushed(): Pushed | null {
   } catch {
     return null;
   }
+}
+
+/** A figure read by another part of the server (the Instagram API pass). */
+export function recordLive(figure: Figure, value: number) {
+  if (Number.isFinite(value) && value >= 0) live.set(figure, { value: Math.round(value), at: Date.now() });
 }
 
 export async function getLiveStats(): Promise<LiveStats> {

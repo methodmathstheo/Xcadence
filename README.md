@@ -22,3 +22,14 @@ The Follow section and the Methodmaths follower count read `/api/stats` and refr
 - `next.config.ts` sends a Content-Security-Policy (own origin only), HSTS, `X-Frame-Options: DENY`, `nosniff`, a referrer policy and a permissions policy with every response.
 - The upload endpoints (`/api/ingest`, `POST /api/stats`) answer 403 unless `INGEST_KEY` is set in Railway. It is left empty; set a fresh random value only while loading media, then clear it again. While it is set, the policy also allows fetches from Instagram's media hosts.
 - No secrets live in the repository.
+
+## New posts, picked up automatically
+
+`lib/feed.ts` runs every ten minutes on the server (started from `instrumentation.ts`):
+
+- **TikTok**: reads the public profile embed for `@theoelwell`, copies any new video and its cover to the volume and lists it in `/data/feed.json`.
+- **Instagram**: Instagram gives servers an empty page, so this goes through Instagram's own API and only runs once a token is set in Railway. Variables: `INSTAGRAM_TOKEN` (@theoelwell), `INSTAGRAM_TOKEN_PRODUCTION` (@prodtagyourit), `INSTAGRAM_TOKEN_METHODMATHS` (follower count only). Each is a long-lived Instagram user token for a professional account with `instagram_business_basic`; the server refreshes it weekly and keeps the refreshed copy on the volume. With a token set, that account's follower count is live too.
+
+The gallery page and the Latest strip read `/api/feed` and add those posts to the site's own set. Start-up and each pass log `[sync] ...` lines.
+
+`content/instagram.json` → `profile.soundcloud` and `profile.spotify`: put the profile links there and the Music section shows Listen buttons.

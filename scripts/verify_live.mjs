@@ -10,6 +10,20 @@ try {
 } catch (e) {
   console.log("stats FAILED", String(e));
 }
+// Posts picked up automatically: what the feed holds and whether its files are served.
+try {
+  const r = await fetch(SITE + "/api/feed");
+  const j = await r.json();
+  console.log("feed", r.status, "checkedAt", j.checkedAt, "items", j.items.length);
+  for (const it of j.items.slice(0, 8)) {
+    const head = await fetch(SITE + it.file, { method: "GET", headers: { range: "bytes=0-99" } });
+    const poster = it.poster ? (await fetch(SITE + it.poster, { headers: { range: "bytes=0-99" } })).status : "-";
+    console.log("feed item", it.date, it.location, JSON.stringify(it.caption.slice(0, 40)), "file", head.status, head.headers.get("content-type"), "poster", poster);
+  }
+} catch (e) {
+  console.log("feed FAILED", String(e));
+}
+
 // Security: headers on the site, and the upload endpoints must refuse.
 try {
   const r = await fetch(SITE + "/");
@@ -50,7 +64,7 @@ for (const u of ["https://henryhamilton-web-production.up.railway.app/", "https:
   }
 }
 const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
-const targets = [["section", 0], ["#websites", -60], ["#methodmaths", -60], ["#methodmaths", 760], ["#methodmaths", 1400], ["#dj", -80], ["#music", -160], ["#follow", -60]];
+const targets = [["section", 0], ["#dj", -80], ["#photos", -60], ["#follow", -60]];
 for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
   const page = await browser.newPage();
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
@@ -79,6 +93,18 @@ for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
   console.log(tag, "policy violations:", JSON.stringify(blocked));
   await page.close();
 }
+// The gallery page with the feed merged in, on desktop and phone.
+for (const [tag, w, h, mobile] of [["gallery_d", 1440, 900, false], ["gallery_m", 390, 844, true]]) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+  await page.goto(SITE + "/gallery", { waitUntil: "networkidle2", timeout: 60000 });
+  await new Promise((r) => setTimeout(r, 2500));
+  const info = await page.evaluate(() => ({ head: document.querySelector("h1")?.nextElementSibling?.textContent, tiles: document.querySelectorAll("button[aria-label]").length, broken: [...document.images].filter((im) => im.complete && im.naturalWidth === 0).length, nav: [...document.querySelectorAll("header nav li")].filter((li) => li.offsetParent !== null).map((li) => li.textContent.trim()).join(" · ") }));
+  console.log(tag, JSON.stringify(info));
+  await page.screenshot({ path: `out/verify/${tag}.jpg`, type: "jpeg", quality: 74 });
+  await page.close();
+}
+
 // Henry's site under its new policy: nothing blocked, SoundCloud player still framed.
 {
   const page = await browser.newPage();

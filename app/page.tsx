@@ -1,4 +1,4 @@
-import { featuredMedia, posts, profile, resolveMedia, type ResolvedMedia } from "@/lib/content";
+import { allMedia, featuredMedia, posts, profile, resolveMedia, type ResolvedMedia } from "@/lib/content";
 import mm from "@/content/methodmaths.json";
 import FeaturedStrip from "@/components/FeaturedStrip";
 import Ticker from "@/components/Ticker";
@@ -8,6 +8,7 @@ import LoopClip from "@/components/LoopClip";
 import Artwork from "@/components/Artwork";
 import XcadenceBlock from "@/components/XcadenceBlock";
 import Reels from "@/components/Reels";
+import { LatestStrip } from "@/components/LiveFeed";
 
 /* One colour per thing, taken from The St(art) artwork:
    dark blue = Xcadence, tech and websites · purple = Methodmaths (its own brand colour) · dark green = DJ and nights · red = music. */
@@ -158,6 +159,7 @@ export default function Home() {
             ))}
           </div>
           <div className="rise rise-3 mt-5 flex flex-wrap gap-x-6 gap-y-2">
+            <a href="/gallery" className="mono !text-bone hover:underline">All photos →</a>
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className="mono !text-bone hover:underline">LinkedIn ↗</a>
             <a href={profile.instagram} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">Instagram ↗</a>
             <a href={profile.tiktok} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">TikTok ↗</a>
@@ -383,6 +385,17 @@ export default function Home() {
           <Artwork items={artwork} />
           <p className="mono mt-4">Artwork · open any cover for the full 4K file</p>
         </div>
+        {(profile.soundcloud || profile.spotify) && (
+          <div className="reveal mt-10 flex flex-wrap items-center gap-3">
+            <span className="mono mr-2">Listen</span>
+            {profile.soundcloud && (
+              <a href={profile.soundcloud} target="_blank" rel="noreferrer" className="mono inline-flex items-center gap-2 border border-bone/30 px-4 py-3 !text-bone transition-colors hover:border-red-hi hover:!text-red-hi">SoundCloud ↗</a>
+            )}
+            {profile.spotify && (
+              <a href={profile.spotify} target="_blank" rel="noreferrer" className="mono inline-flex items-center gap-2 border border-bone/30 px-4 py-3 !text-bone transition-colors hover:border-red-hi hover:!text-red-hi">Spotify ↗</a>
+            )}
+          </div>
+        )}
         <div className="reveal mt-14">
           <div className="mb-4 flex items-end justify-between">
             <p className="mono">Beats · previews</p>
@@ -392,15 +405,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Selected */}
-      <section className="border-t hairline px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+      {/* Latest and selected */}
+      <section id="photos" className="scroll-mt-12 border-t hairline px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
         <div className="mb-8 flex items-end justify-between">
           <div className="flex items-baseline gap-4">
             <span className="mono reveal">03</span>
-            <h2 className="display reveal text-4xl sm:text-5xl lg:text-6xl">Selected</h2>
+            <h2 className="display reveal text-4xl sm:text-5xl lg:text-6xl">Latest</h2>
           </div>
           <a href="/gallery" className="mono reveal hover:text-acid transition-colors">Full gallery →</a>
         </div>
+        <p className="mono reveal mb-5 flex items-center gap-2">
+          <span className="pulse inline-block h-1.5 w-1.5 rounded-full bg-green-hi" />
+          New posts from TikTok and Instagram land here on their own · swipe across
+        </p>
+        <LatestStrip base={allMedia} />
+        <p className="mono reveal mb-5 mt-14">Selected</p>
         <FeaturedStrip items={feat} />
       </section>
 
