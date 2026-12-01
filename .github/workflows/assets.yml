@@ -1,0 +1,27 @@
+name: Fetch brand assets and site screenshots
+# Runs when the fetch script changes. Results go to the scratch branch theoelwell-assets, never to the site branch.
+on:
+  push:
+    branches: [theoelwell-site]
+    paths: [scripts/fetch_assets.sh, .github/workflows/assets.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        run: bash scripts/fetch_assets.sh
+      - name: Publish to scratch branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q -b theoelwell-assets
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Fetched assets"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}" theoelwell-assets
