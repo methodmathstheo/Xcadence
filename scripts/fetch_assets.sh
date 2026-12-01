@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetches public brand images and takes screenshots of live sites, for use on the portfolio.
 set -u
-mkdir -p out/brand out/sites out/probe
+mkdir -p out/brand out/sites out/probe out/reels
 UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 SQ="https://images.squarespace-cdn.com/content/v1/5efaf8e1d4e1c66f26efd8d2"
 
@@ -19,17 +19,18 @@ shot() {
   [ -s "out/sites/$2.png" ] && echo "shot $2 $(stat -c%s "out/sites/$2.png") bytes" || echo "FAILED shot $1"
 }
 shot "https://henryhamilton-web-production.up.railway.app" henry 1440,900
-shot "https://www.lqdf.co.uk" lqdf 1440,900
+shot "https://henryhamilton-web-production.up.railway.app/venues" henry-venues 1440,900
 shot "https://www.ascendmarkets.co.uk" ascend 1440,900
 shot "https://xcadencemusic.ai" xcadence 1440,900
-shot "https://www.methodmaths.info/start" methodmaths-start 1440,900
-shot "https://theoelwell-web-production.up.railway.app" theo 1440,900
-shot "https://theoelwell-web-production.up.railway.app" theo-phone 390,844
 
-for h in theoelwell methodmathsai; do
-  code=$(curl -sL --max-time 30 -A "$UA" -H "accept-language: en-GB,en;q=0.9" -o "out/probe/tiktok_$h.html" -w '%{http_code}' "https://www.tiktok.com/embed/@$h")
-  echo "tiktok @$h http=$code bytes=$(stat -c%s "out/probe/tiktok_$h.html" 2>/dev/null)"
-  grep -o '"followerCount":[0-9]*' "out/probe/tiktok_$h.html" | head -3
-  echo "playCount entries: $(grep -o '"playCount":[0-9]*' "out/probe/tiktok_$h.html" | wc -l)"
-done
-ls -la out/brand out/sites out/probe
+# LQDF came back blank on the first pass: give it longer and try both addresses.
+curl -sIL --max-time 30 -A "$UA" "https://www.lqdf.co.uk" | grep -iE "^HTTP|^location" | head -8
+"$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1440,900 \
+  --virtual-time-budget=40000 --run-all-compositor-stages-before-draw --user-agent="$UA" --screenshot="out/sites/lqdf.png" "https://www.lqdf.co.uk" >/dev/null 2>&1
+echo "shot lqdf $(stat -c%s out/sites/lqdf.png 2>/dev/null) bytes"
+"$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1440,900 \
+  --virtual-time-budget=40000 --run-all-compositor-stages-before-draw --user-agent="$UA" --screenshot="out/sites/lqdf-railway.png" "https://web-production-e893ec.up.railway.app" >/dev/null 2>&1
+echo "shot lqdf-railway $(stat -c%s out/sites/lqdf-railway.png 2>/dev/null) bytes"
+
+node scripts/fetch_reels.mjs methodmathsai mm || echo "FAILED reels methodmathsai"
+ls -la out/brand out/sites out/reels
