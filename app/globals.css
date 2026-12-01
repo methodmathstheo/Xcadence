@@ -6,6 +6,7 @@
 @import "@fontsource/space-mono/400.css";
 @import "@fontsource/space-mono/700.css";
 @import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jost";
 
 @theme {
   --color-ink: #050505;
@@ -33,6 +34,14 @@
   --color-xc-mute: #7f8499;
   --color-xc-accent: #8f84d3;
   --color-xc-line-2: #3d4359;
+  /* Methodmaths brand, from methodmaths.info/start */
+  --color-mm-purple: #571b66;
+  --color-mm-orange: #e97653;
+  --color-mm-green: #9abb39;
+  --color-mm-teal: #74b8b2;
+  --color-mm-yellow: #eac043;
+  --color-mm-navy: #191a5c;
+  --font-mm: "Jost Variable", "Avenir Next", "Century Gothic", sans-serif;
   --font-xcmono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
   --font-fraktur: "UnifrakturCook", "Old English Text MT", serif;
   --font-grotesk: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
@@ -165,6 +174,7 @@ body {
   --t-green: #0a3d2a;
   --t-purple: #3a1c50;
   --t-red: #521017;
+  --t-mm: #571b66;
 }
 .band {
   position: relative;
@@ -189,14 +199,15 @@ body {
 }
 .band-xc { --from: var(--t-ink); --tone: var(--t-xc); --glow: rgb(31 53 128 / 0.5); --glow-at: 50% 30%; --glow-size: 70% 34%; }
 .band-navy { --from: var(--t-xc); --tone: var(--t-navy); --glow: rgb(31 53 128 / 0.75); --glow-at: 82% 44%; }
-.band-green { --from: var(--t-navy); --tone: var(--t-green); --glow: rgb(14 106 70 / 0.7); --glow-at: 18% 40%; }
-.band-purple { --from: var(--t-green); --tone: var(--t-purple); --glow: rgb(100 46 138 / 0.75); --glow-at: 80% 46%; }
-/* Music opens in the purple above, burns red behind the title, then falls to black for the covers. */
+/* Methodmaths sits on its own brand purple; DJ and nights take the album green. */
+.band-mm { --from: var(--t-navy); --tone: var(--t-mm); --glow: rgb(122 44 142 / 0.55); --glow-at: 78% 30%; --glow-size: 56% 32%; }
+.band-green { --from: var(--t-mm); --tone: var(--t-green); --glow: rgb(14 106 70 / 0.7); --glow-at: 80% 46%; }
+/* Music opens in the green above, dips to near black, burns red behind the title, then falls to black for the covers. */
 .band-red {
   --tone: var(--t-ink);
   background-image:
     radial-gradient(64% 19rem at 76% 21rem, rgb(141 25 37 / 0.7) 0%, transparent 72%),
-    linear-gradient(180deg, var(--t-purple) 0, var(--t-red) 18rem, var(--t-red) 28rem, var(--t-ink) 58rem);
+    linear-gradient(180deg, var(--t-green) 0, #0d1611 9rem, var(--t-red) 22rem, var(--t-red) 29rem, var(--t-ink) 58rem);
 }
 
 /* Xcadence terminal */
@@ -206,12 +217,33 @@ body {
 }
 .xc-pulse { animation: xc-pulse 1.6s ease-in-out infinite; }
 
-/* Methodmaths: the faint grid its own site uses behind its panels. */
-.tech-grid {
-  background-image:
-    linear-gradient(rgb(236 232 222 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(236 232 222 / 0.05) 1px, transparent 1px);
-  background-size: 44px 44px;
-  background-position: 22px 22px;
-  mask-image: radial-gradient(62% 56% at 50% 50%, black, transparent);
+/* Methodmaths: the button and card shape from its own site, two corners rounded like the petals of its logo. */
+.mm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 55px;
+  padding: 0 32px;
+  border-radius: 15px 0 15px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  transition: filter 0.2s;
 }
+.mm-btn:hover { filter: brightness(1.08); }
+.mm-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 15px 0 15px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  transition: background 0.2s;
+}
+a.mm-pill:hover { background: rgb(255 255 255 / 0.22); }

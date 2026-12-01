@@ -31,7 +31,10 @@ export default function Footer() {
           </div>
           <div>
             <p className="mono mb-4">Contact</p>
-            <a className={`text-sm ${L}`} href={profile.instagram} target="_blank" rel="noreferrer">DM @theoelwell ↗</a>
+            <ul className="space-y-2 text-sm">
+              <li><a className={L} href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn · Theodore Elwell ↗</a></li>
+              <li><a className={L} href={profile.instagram} target="_blank" rel="noreferrer">DM @theoelwell ↗</a></li>
+            </ul>
             <p className="mono mt-4">Essex · Notts / Loughborough · London</p>
           </div>
         </div>

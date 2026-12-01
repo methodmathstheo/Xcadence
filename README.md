@@ -16,3 +16,9 @@ The Follow section and the Methodmaths follower count read `/api/stats` and refr
 ## Brand images, screenshots and reels
 
 `.github/workflows/assets.yml` runs `scripts/fetch_assets.sh` on a GitHub runner whenever `scripts/assets.mode` changes, and pushes the results to the scratch branch `theoelwell-assets` (never the site branch). Mode `assets` fetches the Methodmaths logo and product shot, screenshots of live sites and the Methodmaths short videos; mode `verify` screenshots this site section by section and prints its live figures. Optimised copies live in `public/brand`, `public/sites` and `public/reels`.
+
+## Security
+
+- `next.config.ts` sends a Content-Security-Policy (own origin only), HSTS, `X-Frame-Options: DENY`, `nosniff`, a referrer policy and a permissions policy with every response.
+- The upload endpoints (`/api/ingest`, `POST /api/stats`) answer 403 unless `INGEST_KEY` is set in Railway. It is left empty; set a fresh random value only while loading media, then clear it again. While it is set, the policy also allows fetches from Instagram's media hosts.
+- No secrets live in the repository.

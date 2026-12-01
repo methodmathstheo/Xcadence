@@ -7,9 +7,10 @@ const tabs = [
   { href: "/#music", label: "Music", cls: "" },
   { href: "/gallery", label: "Gallery", cls: "hidden sm:block" },
   { href: "/#follow", label: "Follow", cls: "" },
+  { href: "https://www.linkedin.com/in/theodoreelwell", label: "LinkedIn ↗", cls: "hidden lg:block" },
 ];
 
-/* Plain anchors on purpose: every item is either a section of the home page or its own page. */
+/* Plain anchors on purpose: every item is a section of the home page, its own page, or an outside profile. */
 export default function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-ink/85 to-transparent">
@@ -20,7 +21,7 @@ export default function Nav() {
         <ul className="flex items-center gap-3 sm:gap-7">
           {tabs.map((t) => (
             <li key={t.href} className={t.cls}>
-              <a href={t.href} className="mono !text-bone/80 transition-colors duration-300 hover:!text-bone">{t.label}</a>
+              <a href={t.href} {...(t.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className="mono !text-bone/80 transition-colors duration-300 hover:!text-bone">{t.label}</a>
             </li>
           ))}
         </ul>

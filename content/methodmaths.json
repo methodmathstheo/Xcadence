@@ -3,12 +3,6 @@
   "instagram": "https://www.instagram.com/methodmaths/",
   "tiktok": "https://www.tiktok.com/@methodmathsai",
   "line": "Exam practice that shows its working.",
-  "facts": [
-    ["120", "Pearson GCSE papers"],
-    ["40", "KS1 and KS2 SATs papers"],
-    ["12", "CSSE 11+ shadow papers"],
-    ["15 years", "in schools"]
-  ],
   "reels": [
     {
       "id": "7698590990973603104",
@@ -25,5 +19,36 @@
       "title": "Every paper. Zero printing.",
       "seconds": 9
     }
+  ],
+  "label": "For parents · Year 2 to Year 11",
+  "intro": "Methodmaths takes your child through real past papers one step at a time, marks each step as they go and shows them exactly what to practise next. Official SATs, CSSE 11+ and GCSE papers, all in one family subscription.",
+  "claim": "Most maths websites just mark the answer. Methodmaths marks the method.",
+  "features": [
+    [
+      "#e97653",
+      "Official past papers",
+      "24 Key Stage 2 and 16 Key Stage 1 SATs papers, 12 CSSE 11+ shadow papers and 120 Pearson GCSE papers, all self-marking."
+    ],
+    [
+      "#9abb39",
+      "Instant marks and grades",
+      "A live raw score, scaled score or GCSE grade as they work, graded against the real test thresholds."
+    ],
+    [
+      "#74b8b2",
+      "Help on every question",
+      "Hints, concept animations and written solutions, so they can get unstuck without waiting for you."
+    ],
+    [
+      "#eac043",
+      "One subscription, every child",
+      "Year 2 to Year 11 in one account, on iPad or laptop. No printing, no marking."
+    ]
+  ],
+  "trust": "Trusted by 1000s of schools and used by 100,000s of students over the last 15 years.",
+  "levels": [
+    "SATS",
+    "CSSE 11 Plus",
+    "GCSE"
   ]
 }

@@ -10,7 +10,7 @@ import XcadenceBlock from "@/components/XcadenceBlock";
 import Reels from "@/components/Reels";
 
 /* One colour per thing, taken from The St(art) artwork:
-   dark blue = Xcadence, tech and websites · dark green = Methodmaths · purple = DJ and nights · red = music. */
+   dark blue = Xcadence, tech and websites · purple = Methodmaths (its own brand colour) · dark green = DJ and nights · red = music. */
 type Tone = "navy" | "green" | "purple" | "red";
 const DOT: Record<Tone, string> = { navy: "bg-navy-hi", green: "bg-green-hi", purple: "bg-purple-hi", red: "bg-red-hi" };
 const BAR: Record<Tone, string> = { navy: "bg-album-navy", green: "bg-album-green", purple: "bg-album-purple", red: "bg-album-red" };
@@ -23,17 +23,17 @@ const MM = mm.url;
 
 const work: { tone: Tone; name: string; role: string; year: string; href: string | null; text: string }[] = [
   { tone: "navy", name: "Xcadence", role: "Founder", year: "2026 to now", href: XC, text: "xcadencemusic.ai. A simulated exchange for artist royalty shares: an automated market maker, 398 listed artists and a quant lab. Designed and built end to end." },
-  { tone: "green", name: "Methodmaths", role: "Chief Operations Officer", year: "2025 to now", href: MM, text: "Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side." },
+  { tone: "purple", name: "Methodmaths", role: "Chief Operations Officer", year: "2025 to now", href: MM, text: "Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side." },
   { tone: "navy", name: "Websites", role: "Design and build for other people", year: "2026", href: "#websites", text: "Websites for other people, including the LQDF student fund, as well as my own." },
-  { tone: "purple", name: "DJ", role: "House, rap and RnB", year: "2026", href: "#dj", text: "Played Tape London for a friend's album release. Based across Essex, Notts / Loughborough and London." },
-  { tone: "purple", name: "99 Regent Street", role: "Promoter", year: "2026", href: "#dj", text: "Promoter for the Mayfair nightclub. Guest list and tables." },
-  { tone: "purple", name: "Method Music", role: "Founder", year: "2026", href: "https://www.instagram.com/methodmusicessex/", text: "House, rap and RnB events across London and Essex." },
+  { tone: "green", name: "DJ", role: "House, rap and RnB", year: "2026", href: "#dj", text: "Played Tape London for a friend's album release. Based across Essex, Notts / Loughborough and London." },
+  { tone: "green", name: "99 Regent Street", role: "Promoter", year: "2026", href: "#dj", text: "Promoter for the Mayfair nightclub. Guest list and tables." },
+  { tone: "green", name: "Method Music", role: "Founder", year: "2026", href: "https://www.instagram.com/methodmusicessex/", text: "House, rap and RnB events across London and Essex." },
   { tone: "red", name: "The St(art)", role: "Debut album · THEOELWELL", year: "03.03.27", href: "#music", text: "Produced as prodtagyourit. Out 3 March 2027." },
   { tone: "navy", name: "Ascend Markets", role: "Co-founder", year: "2026", href: ASCEND, text: "A weekly markets blog covering FX, equities, bonds, options and futures." },
   { tone: "navy", name: "LQDF", role: "Website and quant models", year: "2026", href: null, text: "Loughborough Quantitative & Discretionary Fund, a student-run paper trading fund. Built the site, member logins and the fund's quant models." },
 ];
 
-const legend: [Tone, string][] = [["navy", "Xcadence, tech and websites"], ["green", "Methodmaths"], ["purple", "DJ and nights"], ["red", "Music"]];
+const legend: [Tone, string][] = [["navy", "Xcadence, tech and websites"], ["purple", "Methodmaths"], ["green", "DJ and nights"], ["red", "Music"]];
 
 /* Sites shown in the Websites section. Client sites that are parked for now are simply left out of this list. */
 const sites: { name: string; kind: string; bar: string; href: string | null; shot: string | null; text: string }[] = [
@@ -122,7 +122,7 @@ export default function Home() {
   const beats = ["DgVmzaoxjKy", "DgXfFHmoGhG", "Df2uU7wIy60", "DIZ_9Nyo7Le", "DH7VzfnI96p"].map((c) => pick(c));
   const feat = featuredMedia();
   const ticker = ["Xcadencemusic.ai", "Methodmaths", "The St(art) 03.03.27", "DJ", "Websites", "Tape London", "99 Regent Street", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
-  const chips: [Tone, string, string][] = [["navy", "Xcadence", "#xcadence"], ["green", "Methodmaths", "#methodmaths"], ["purple", "DJ & nights", "#dj"], ["red", "The St(art)", "#music"]];
+  const chips: [Tone, string, string][] = [["navy", "Xcadence", "#xcadence"], ["purple", "Methodmaths", "#methodmaths"], ["green", "DJ & nights", "#dj"], ["red", "The St(art)", "#music"]];
 
   return (
     <>
@@ -158,9 +158,9 @@ export default function Home() {
             ))}
           </div>
           <div className="rise rise-3 mt-5 flex flex-wrap gap-x-6 gap-y-2">
+            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="mono !text-bone hover:underline">LinkedIn ↗</a>
             <a href={profile.instagram} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">Instagram ↗</a>
             <a href={profile.tiktok} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">TikTok ↗</a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">LinkedIn ↗</a>
           </div>
         </div>
         <Ticker items={ticker} className="relative mt-6 bg-ink/55 backdrop-blur-sm" />
@@ -259,69 +259,85 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Methodmaths: dark green, with its own logo, product and reels */}
-      <section id="methodmaths" className="band band-green scroll-mt-12 overflow-hidden px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
-        <div aria-hidden className="tech-grid pointer-events-none absolute inset-0 -z-[1]" />
-        <div className="reveal flex flex-wrap items-center justify-between gap-4">
-          <a href={MM} target="_blank" rel="noreferrer" className="inline-block rounded-md bg-white px-4 py-2.5 transition-opacity hover:opacity-90">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/methodmaths-logo.webp" alt="Methodmaths, interactive practice papers" width={900} height={197} className="h-9 w-auto sm:h-11" />
-          </a>
-          <p className="mono !text-bone/80">Chief Operations Officer · 2025 to now</p>
-        </div>
-        <div className="mt-10 grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <h2 className="display reveal text-[15vw] leading-[0.82] sm:text-[12vw] lg:text-[9vw]">Methodmaths</h2>
-            <p className="reveal mt-6 max-w-xl text-2xl leading-tight sm:text-3xl">{mm.line}</p>
-            <p className="reveal mt-5 max-w-xl text-base leading-relaxed text-bone/80">
-              Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side: finding
-              customers, pricing, Meta ads, school and conference sales, and AI features that point each student at the topics
-              they most need.
-            </p>
-            <dl className="reveal mt-8 grid max-w-xl grid-cols-2 gap-px bg-bone/15 sm:grid-cols-4">
-              {mm.facts.map(([figure, label]) => (
-                <div key={label} className="bg-[#06281b] px-3 py-4">
-                  <dt className="display text-3xl text-green-hi">{figure}</dt>
-                  <dd className="mono mt-2 !text-bone/75">{label}</dd>
+      {/* Methodmaths: drawn like methodmaths.info/start, in its purple, typeface, colours and button shape */}
+      <section id="methodmaths" className="band band-mm scroll-mt-12 overflow-hidden px-5 py-16 font-mm text-white sm:px-8 lg:px-12 lg:py-24">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="reveal flex flex-wrap items-center justify-between gap-4">
+            <a href={MM} target="_blank" rel="noreferrer" className="inline-block rounded-[15px_0_15px_0] bg-white px-4 py-2.5 transition-opacity hover:opacity-90">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/methodmaths-logo.webp" alt="Methodmaths, interactive practice papers" width={900} height={197} className="h-10 w-auto sm:h-12" />
+            </a>
+            <p className="text-[15px] font-semibold text-mm-yellow">Chief Operations Officer · 2025 to now</p>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-16 gap-y-12">
+            <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-[22px]">
+              <p className="reveal text-base font-semibold text-mm-yellow">{mm.label}</p>
+              <h2 className="reveal text-[clamp(34px,4.4vw,54px)] font-bold leading-[1.15]">{mm.line}</h2>
+              <p className="reveal max-w-[540px] text-[19px] leading-[1.75]">{mm.intro}</p>
+              <p className="reveal max-w-[540px] border-l-2 border-mm-yellow pl-4 text-base leading-[1.7] text-white/85">
+                My part: I run operations and the direct-to-consumer side, from finding customers and pricing to Meta ads, school
+                and conference sales, and the AI features that point each student at the topics they most need.
+              </p>
+              <div className="reveal flex flex-wrap items-center gap-x-6 gap-y-3 pt-1.5">
+                <a href={MM} target="_blank" rel="noreferrer" className="mm-btn bg-mm-orange">Start your free 7-day trial</a>
+                <a href={mm.instagram} target="_blank" rel="noreferrer" className="text-[15px] font-semibold text-white transition-colors hover:text-mm-yellow">
+                  <LiveCount id="mm" /> followers on Instagram ↗
+                </a>
+              </div>
+              <div className="reveal mt-2 flex flex-wrap gap-3 border-t border-white/30 pt-[18px]">
+                {mm.levels.map((l) => (
+                  <span key={l} className="mm-pill">{l}</span>
+                ))}
+              </div>
+            </div>
+            <figure className="reveal m-0 flex min-w-0 flex-[1_1_440px] flex-col gap-3">
+              <a href={MM} target="_blank" rel="noreferrer" aria-label="Methodmaths free trial">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/methodmaths-ipad.webp" alt="A Methodmaths GCSE question on an iPad, each step of the working marked" width={1200} height={875} loading="lazy" className="block h-auto w-full drop-shadow-[0_18px_30px_rgba(0,0,0,0.35)]" />
+              </a>
+              <figcaption className="text-center text-[15px] text-white/85">
+                A real Methodmaths question, <span className="font-semibold text-mm-yellow">marked step by step.</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="mt-16 lg:mt-20">
+            <h3 className="reveal max-w-[720px] text-[clamp(24px,2.6vw,31px)] font-bold leading-[1.25]">{mm.claim}</h3>
+            <div className="reveal mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {mm.features.map(([colour, title, body]) => (
+                <div key={title} className="flex flex-col gap-2.5 rounded-[15px_0_15px_0] border border-white/25 bg-white/[0.09] p-6">
+                  <span aria-hidden className="h-1.5 w-9 rounded-[3px_0_3px_0]" style={{ background: colour }} />
+                  <h4 className="text-[19px] font-bold leading-[1.3]">{title}</h4>
+                  <p className="text-base leading-[1.65] text-white/80">{body}</p>
                 </div>
               ))}
-            </dl>
-            <div className="reveal mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <a href={MM} target="_blank" rel="noreferrer" className="mono inline-flex w-fit items-center gap-3 bg-bone px-6 py-4 !text-ink transition-opacity hover:opacity-85">
-                Start a free 7-day trial →
-              </a>
-              <a href={mm.instagram} target="_blank" rel="noreferrer" className="mono !text-bone hover:underline">
-                <LiveCount id="mm" /> followers on Instagram ↗
-              </a>
             </div>
+            <p className="reveal mt-6 text-base text-white/85">{mm.trust}</p>
           </div>
-          <figure className="reveal lg:col-span-5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/methodmaths-ipad.webp" alt="A Methodmaths GCSE question on an iPad, each step of the working marked" width={1200} height={875} loading="lazy" className="w-full drop-shadow-[0_30px_45px_rgba(0,0,0,0.55)]" />
-            <figcaption className="mono mt-3 !text-bone/70">A real Methodmaths question, marked step by step</figcaption>
-          </figure>
-        </div>
-        <div className="mt-16 grid gap-8 lg:grid-cols-12">
-          <div className="reveal lg:col-span-3">
-            <p className="mono !text-green-hi">Reels</p>
-            <h3 className="display mt-3 text-4xl sm:text-5xl">On the feed</h3>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-bone/75">Short videos from the Methodmaths channels, in the brand's own colours.</p>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-              <a href={mm.instagram} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">Instagram ↗</a>
-              <a href={mm.tiktok} target="_blank" rel="noreferrer" className="mono !text-bone/80 hover:!text-bone">TikTok ↗</a>
+
+          <div className="mt-16 grid gap-8 lg:mt-20 lg:grid-cols-12">
+            <div className="reveal lg:col-span-3">
+              <p className="text-base font-semibold text-mm-yellow">Reels</p>
+              <h3 className="mt-2 text-[clamp(26px,3vw,34px)] font-bold leading-[1.2]">On the feed</h3>
+              <p className="mt-3 max-w-xs text-base leading-[1.65] text-white/85">Short videos from the Methodmaths channels.</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href={mm.instagram} target="_blank" rel="noreferrer" className="mm-pill">Instagram</a>
+                <a href={mm.tiktok} target="_blank" rel="noreferrer" className="mm-pill">TikTok</a>
+              </div>
             </div>
-          </div>
-          <div className="reveal lg:col-span-9">
-            <Reels reels={reels} />
+            <div className="reveal lg:col-span-9">
+              <Reels reels={reels} frameClass="rounded-[15px_0_15px_0] border border-white/25" captionClass="mt-3 block text-[15px] font-semibold leading-snug text-white/90 transition-colors hover:text-mm-yellow" />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* DJ and nights: purple */}
-      <section id="dj" className="band band-purple scroll-mt-12 overflow-hidden px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
+      {/* DJ and nights: dark green */}
+      <section id="dj" className="band band-green scroll-mt-12 overflow-hidden px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="mono reveal !text-purple-hi">DJ · Promoter · Events</p>
+            <p className="mono reveal !text-green-hi">DJ · Promoter · Events</p>
             <h2 className="display reveal mt-4 text-[17vw] leading-[0.82] sm:text-[12vw] lg:text-[9vw]">
               DJ &amp; nights
             </h2>

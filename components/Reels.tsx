@@ -27,15 +27,15 @@ function ReelVideo({ reel }: { reel: Reel }) {
   return <video ref={ref} src={reel.file} poster={reel.poster} muted loop playsInline preload="none" aria-label={reel.title} className="aspect-[9/16] w-full bg-ink object-cover" />;
 }
 
-export default function Reels({ reels }: { reels: Reel[] }) {
+export default function Reels({ reels, frameClass = "rounded-xl border border-bone/15", captionClass = "mono mt-3 block leading-relaxed !text-bone/80 hover:!text-bone" }: { reels: Reel[]; frameClass?: string; captionClass?: string }) {
   return (
     <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0">
       {reels.map((r) => (
         <li key={r.id} className="w-[62vw] shrink-0 snap-center sm:w-auto">
-          <div className="overflow-hidden rounded-xl border border-bone/15 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
+          <div className={`overflow-hidden shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)] ${frameClass}`}>
             <ReelVideo reel={r} />
           </div>
-          <a href={r.url} target="_blank" rel="noreferrer" className="mono mt-3 block leading-relaxed !text-bone/80 hover:!text-bone">
+          <a href={r.url} target="_blank" rel="noreferrer" className={captionClass}>
             {r.title} ↗
           </a>
         </li>
