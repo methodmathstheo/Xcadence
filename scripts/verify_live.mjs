@@ -10,6 +10,27 @@ try {
 } catch (e) {
   console.log("stats FAILED", String(e));
 }
+// Security: headers on the site, and the upload endpoints must refuse.
+try {
+  const r = await fetch(SITE + "/");
+  for (const h of ["content-security-policy", "strict-transport-security", "x-frame-options", "x-content-type-options", "referrer-policy", "x-powered-by"]) console.log("header", h, "=", (r.headers.get(h) || "(none)").slice(0, 90));
+} catch (e) {
+  console.log("headers FAILED", String(e));
+}
+for (const [u, init] of [
+  [SITE + "/api/ingest?name=probe.jpg", { method: "POST", body: "x".repeat(2000) }],
+  [SITE + "/api/ingest", { method: "GET" }],
+  [SITE + "/api/stats", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ figures: { mm: 1 } }) }],
+  ["https://henryhamilton-web-production.up.railway.app/api/ingest?name=probe.jpg", { method: "POST", body: "x".repeat(2000) }],
+  ["https://henryhamilton-web-production.up.railway.app/api/ingest", { method: "GET" }],
+]) {
+  try {
+    const r = await fetch(u, init);
+    console.log("locked?", init.method, u.replace("https://", "").slice(0, 60), "->", r.status);
+  } catch (e) {
+    console.log("locked? FAILED", u, String(e));
+  }
+}
 for (const u of ["https://www.lqdf.co.uk", "https://web-production-e893ec.up.railway.app"]) {
   try {
     const r = await fetch(u, { headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" } });
@@ -19,10 +40,12 @@ for (const u of ["https://www.lqdf.co.uk", "https://web-production-e893ec.up.rai
   }
 }
 const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
-const targets = [["section", 0], ["#xcadence", 420], ["#websites", -60], ["#methodmaths", -60], ["#methodmaths", 620], ["#dj", -80], ["#music", -100], ["#follow", -60]];
+const targets = [["section", 0], ["#websites", -60], ["#methodmaths", -60], ["#methodmaths", 760], ["#methodmaths", 1400], ["#dj", -80], ["#music", -160], ["#follow", -60]];
 for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
   const page = await browser.newPage();
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
+  const blocked = [];
+  page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) blocked.push(m.text().slice(0, 160)); });
   await page.goto(SITE, { waitUntil: "networkidle2", timeout: 60000 });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -43,6 +66,7 @@ for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
     follow: document.querySelector("#follow")?.innerText.replace(/\s+/g, " ").slice(0, 600),
   }));
   console.log(tag, JSON.stringify(info));
+  console.log(tag, "policy violations:", JSON.stringify(blocked));
   await page.close();
 }
 await browser.close();
