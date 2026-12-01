@@ -18,14 +18,13 @@ const TEXT: Record<Tone, string> = { navy: "!text-navy-hi", green: "!text-green-
 const HOVER: Record<Tone, string> = { navy: "hover:text-navy-hi", green: "hover:text-green-hi", purple: "hover:text-purple-hi", red: "hover:text-red-hi" };
 
 const XC = "https://xcadencemusic.ai";
-const HENRY = "https://henryhamilton-web-production.up.railway.app";
 const ASCEND = "https://www.ascendmarkets.co.uk";
 const MM = mm.url;
 
 const work: { tone: Tone; name: string; role: string; year: string; href: string | null; text: string }[] = [
   { tone: "navy", name: "Xcadence", role: "Founder", year: "2026 to now", href: XC, text: "xcadencemusic.ai. A simulated exchange for artist royalty shares: an automated market maker, 398 listed artists and a quant lab. Designed and built end to end." },
   { tone: "green", name: "Methodmaths", role: "Chief Operations Officer", year: "2025 to now", href: MM, text: "Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side." },
-  { tone: "navy", name: "Websites", role: "Design and build for other people", year: "2026", href: "#websites", text: "Sites for other people: house DJ Henry Hamilton, comedy creator Two Pump Tom and the LQDF student fund." },
+  { tone: "navy", name: "Websites", role: "Design and build for other people", year: "2026", href: "#websites", text: "Websites for other people, including the LQDF student fund, as well as my own." },
   { tone: "purple", name: "DJ", role: "House, rap and RnB", year: "2026", href: "#dj", text: "Played Tape London for a friend's album release. Based across Essex, Notts / Loughborough and London." },
   { tone: "purple", name: "99 Regent Street", role: "Promoter", year: "2026", href: "#dj", text: "Promoter for the Mayfair nightclub. Guest list and tables." },
   { tone: "purple", name: "Method Music", role: "Founder", year: "2026", href: "https://www.instagram.com/methodmusicessex/", text: "House, rap and RnB events across London and Essex." },
@@ -36,11 +35,10 @@ const work: { tone: Tone; name: string; role: string; year: string; href: string
 
 const legend: [Tone, string][] = [["navy", "Xcadence, tech and websites"], ["green", "Methodmaths"], ["purple", "DJ and nights"], ["red", "Music"]];
 
-/* Sites built for other people. */
+/* Sites shown in the Websites section. Client sites that are parked for now are simply left out of this list. */
 const sites: { name: string; kind: string; bar: string; href: string | null; shot: string | null; text: string }[] = [
-  { name: "Henry Hamilton", kind: "House DJ and producer · Essex", bar: "henry hamilton · live", href: HENRY, shot: "/sites/henry.jpg", text: "Built from his Instagram: every photo and clip, a venues page and his combined following in one place." },
   { name: "LQDF", kind: "Student fund · Loughborough", bar: "lqdf.co.uk", href: null, shot: null, text: "Public site, sign-up and member logins for the Loughborough Quantitative & Discretionary Fund." },
-  { name: "Two Pump Tom", kind: "Comedy creator · TikTok", bar: "link in bio", href: null, shot: null, text: "A link-in-bio page with a live follower tracker." },
+  { name: "Ascend Markets", kind: "Markets research · co-founder", bar: "ascendmarkets.co.uk", href: ASCEND, shot: "/sites/ascend.jpg", text: "A student-led markets research site: one story a week, sorted by desk, with the team behind it." },
 ];
 
 const art = (slug: string, title: string): ResolvedMedia => ({
@@ -125,7 +123,6 @@ export default function Home() {
   const feat = featuredMedia();
   const ticker = ["Xcadencemusic.ai", "Methodmaths", "The St(art) 03.03.27", "DJ", "Websites", "Tape London", "99 Regent Street", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
   const chips: [Tone, string, string][] = [["navy", "Xcadence", "#xcadence"], ["green", "Methodmaths", "#methodmaths"], ["purple", "DJ & nights", "#dj"], ["red", "The St(art)", "#music"]];
-  const [lead, ...rest] = sites;
 
   return (
     <>
@@ -227,32 +224,31 @@ export default function Home() {
             <p className="mono reveal !text-navy-hi">Design and build · 2026</p>
             <h2 className="display reveal mt-4 text-[17vw] leading-[0.82] sm:text-[12vw] lg:text-[8vw]">Websites</h2>
             <p className="reveal mt-6 max-w-md text-lg leading-snug">
-              I design and build websites for other people: DJs, creators and student funds so far. Design, build, hosting and
-              the content pipeline, start to finish.
+              I design and build websites for other people as well as for my own projects. Design, build, hosting and the
+              content pipeline, start to finish.
             </p>
             <a href={profile.instagram} target="_blank" rel="noreferrer" className="mono reveal mt-8 inline-flex w-fit items-center gap-3 bg-bone px-6 py-4 !text-ink transition-opacity hover:opacity-85">
               Want a site? DM @theoelwell →
             </a>
             <p className="mono reveal mt-8 leading-relaxed">
-              My own builds:{" "}
+              Also built:{" "}
               <a href={XC} target="_blank" rel="noreferrer" className="!text-bone/80 hover:!text-navy-hi">xcadencemusic.ai ↗</a>{" · "}
-              <a href={ASCEND} target="_blank" rel="noreferrer" className="!text-bone/80 hover:!text-navy-hi">ascendmarkets.co.uk ↗</a>{" · "}
               this site
             </p>
           </div>
-          <div className="grid gap-8 sm:grid-cols-2 lg:col-span-7">
-            {[lead, ...rest].map((s, i) => {
+          <div className="grid content-start gap-8 sm:grid-cols-2 lg:col-span-7 lg:pt-10">
+            {sites.map((s) => {
               const body = (
                 <>
                   <SiteFrame bar={s.bar} name={s.name} shot={s.shot} />
-                  <div className="mt-4 flex flex-col gap-1.5 xl:flex-row xl:items-baseline xl:justify-between xl:gap-4">
+                  <div className="mt-4 flex flex-col gap-1.5">
                     <h3 className="display text-2xl transition-colors group-hover:text-navy-hi sm:text-3xl">{s.name}{s.href ? " ↗" : ""}</h3>
                     <span className="mono !text-navy-hi">{s.kind}</span>
                   </div>
                   <p className="mt-2 max-w-lg text-sm leading-relaxed text-bone/75">{s.text}</p>
                 </>
               );
-              const cls = `reveal group block ${i === 0 ? "sm:col-span-2" : ""}`;
+              const cls = "reveal group block";
               return s.href ? (
                 <a key={s.name} href={s.href} target="_blank" rel="noreferrer" className={cls}>{body}</a>
               ) : (
