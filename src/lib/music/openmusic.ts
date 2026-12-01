@@ -16,6 +16,7 @@
  */
 
 import { SKIP_MB_LOOKUP, UK_ACTS, WIKI_TITLES } from "@/lib/sim/names";
+import * as deezer from "@/lib/music/deezer";
 
 const UA = "xcadence/0.1 ( royalty-exchange-simulation; local use )";
 const MB = "https://musicbrainz.org/ws/2";
@@ -84,7 +85,23 @@ export interface OpenRelease {
   coverUrl: string | null;
 }
 
+export interface OpenTrack {
+  title: string;
+  link: string;
+  durationSec: number;
+  /** Deezer's own popularity rank for the track; higher is more played. */
+  rank: number | null;
+  coverUrl: string | null;
+}
+
 export interface OpenProfile {
+  /** Which catalogue the identity came from. */
+  source: "deezer" | "musicbrainz" | null;
+  deezerId: number | null;
+  deezerUrl: string | null;
+  /** Deezer fan count, the one audience figure available for any size of act. */
+  fans: number | null;
+  topTracks: OpenTrack[];
   mbid: string | null;
   /**
    * Real genre tags, most-attested first. Empty where a source answered and had
@@ -296,11 +313,81 @@ async function fetchWiki(name: string, wikiTitle?: string | null) {
 }
 
 /** Everything known about one real artist, from open sources. */
+function earliestYear(releases: OpenRelease[]): number | null {
+  const years = releases.map((r) => r.year).filter((y): y is number => typeof y === "number" && y > 1900);
+  return years.length ? Math.min(...years) : null;
+}
+
 /** Hints stored with discovered listings: the article title and home country. */
-export type LookupHints = { wikiTitle?: string | null; country?: string | null };
+export type LookupHints = {
+  wikiTitle?: string | null;
+  country?: string | null;
+  /** Already resolved: skip the search and read the artist directly. */
+  deezerId?: number | null;
+  /** Other spellings to accept when resolving by name. */
+  aliases?: string[];
+};
 
 export async function fetchOpenProfile(name: string, hints: LookupHints = {}): Promise<OpenProfile> {
-  const [mb, wiki] = await Promise.all([findMbArtist(name, hints.country), fetchWiki(name, hints.wikiTitle)]);
+  // Deezer first: it answers for any act with a release, with a picture,
+  // catalogue, top tracks and a fan count, in a fraction of the time
+  // MusicBrainz takes under its one-request-a-second limit. MusicBrainz is
+  // consulted only where Deezer has no exact match. Wikipedia supplies the
+  // biography either way; a Deezer page has none.
+  const [dz, wiki] = await Promise.all([
+    hints.deezerId ? deezer.getArtist(hints.deezerId) : deezer.resolveArtist(name, hints.aliases ?? []),
+    fetchWiki(name, hints.wikiTitle),
+  ]);
+
+  if (dz) {
+    const [albums, top] = await Promise.all([deezer.getAlbums(dz.id, 30), deezer.getTopTracks(dz.id, 8)]);
+    const releases: OpenRelease[] = albums
+      .filter((a) => a.record_type !== "compilation")
+      .map((a) => ({
+        title: a.title,
+        type: (a.record_type ?? "album").toLowerCase(),
+        year: a.release_date ? Number(a.release_date.slice(0, 4)) || null : null,
+        date: a.release_date ?? null,
+        mbid: `deezer:${a.id}`,
+        coverUrl: a.cover_medium ?? null,
+      }))
+      .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+    const chart = deezer.chartFromAlbums(albums);
+    // Genres: Deezer tags albums, not artists, and only at the top level.
+    // Wikidata is tried first for the finer tags a biography carries; the
+    // album-level label is the fallback so the field is never left empty
+    // when Deezer answered.
+    const wd = await fetchWikidataGenres(name);
+    const genres =
+      wd && wd.length > 0
+        ? wd
+        : chart === "rap" ? ["hip hop"] : chart === "rnb" ? ["r&b"] : chart === "house" ? ["house"] : [];
+    return {
+      source: "deezer",
+      deezerId: dz.id,
+      deezerUrl: dz.link ?? null,
+      fans: typeof dz.nb_fan === "number" ? dz.nb_fan : null,
+      topTracks: top.map((t) => ({
+        title: t.title_short ?? t.title,
+        link: t.link,
+        durationSec: t.duration,
+        rank: typeof t.rank === "number" ? t.rank : null,
+        coverUrl: t.album?.cover_medium ?? null,
+      })),
+      mbid: null,
+      genres,
+      disambiguation: null,
+      area: hints.country ?? null,
+      beginYear: earliestYear(releases),
+      bio: wiki?.bio ?? null,
+      bioUrl: wiki?.bioUrl ?? null,
+      photoUrl: dz.picture_xl ?? dz.picture_big ?? dz.picture_medium ?? wiki?.photoUrl ?? null,
+      releases,
+      found: true,
+    };
+  }
+
+  const mb = await findMbArtist(name, hints.country);
   const releases = mb ? await fetchReleases(mb.id) : [];
 
   // MusicBrainz first, Wikidata where it has nothing. If both fail outright the
@@ -315,6 +402,11 @@ export async function fetchOpenProfile(name: string, hints: LookupHints = {}): P
   }
 
   return {
+    source: mb ? "musicbrainz" : null,
+    deezerId: null,
+    deezerUrl: null,
+    fans: null,
+    topTracks: [],
     mbid: mb?.id ?? null,
     genres,
     disambiguation: mb?.disambiguation ?? null,

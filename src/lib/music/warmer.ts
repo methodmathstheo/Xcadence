@@ -43,10 +43,13 @@ export async function warmProfiles(runId: number): Promise<void> {
 
   // Rows written before genres were fetched have a profile but no genres, so
   // they are picked up again rather than left permanently without one.
+  // Profiles written before Deezer became the catalogue have no source
+  // recorded; they are re-read so every listing gets its fans, top tracks
+  // and a sleeve for each release.
   const artists = await prisma.artist.findMany({
     where: {
       runId,
-      OR: [{ profile: null }, { profile: { genres: null } }],
+      OR: [{ profile: null }, { profile: { genres: null } }, { profile: { profileSource: null } }],
     },
     select: { id: true, name: true, wikiTitle: true, country: true },
     orderBy: { listeners: "desc" },
@@ -71,35 +74,33 @@ export async function warmProfiles(runId: number): Promise<void> {
   for (const a of artists) {
     try {
       const open = await fetchOpenProfile(a.name, { wikiTitle: a.wikiTitle, country: a.country });
+      const data = {
+        profileSource: open.source,
+        deezerId: open.deezerId,
+        fans: open.fans,
+        topTracks: JSON.stringify(open.topTracks),
+        externalUrl: open.deezerUrl,
+        mbid: open.mbid,
+        bio: open.bio,
+        bioUrl: open.bioUrl,
+        genres: open.genres === null ? null : JSON.stringify(open.genres),
+        area: open.area,
+        beginYear: open.beginYear,
+        imageUrl: open.photoUrl,
+        releases: JSON.stringify(open.releases),
+        found: open.found,
+      };
       await prisma.artistProfile.upsert({
         where: { artistId: a.id },
-        create: {
-          artistId: a.id,
-          mbid: open.mbid,
-          bio: open.bio,
-          bioUrl: open.bioUrl,
-          genres: open.genres === null ? null : JSON.stringify(open.genres),
-          area: open.area,
-          beginYear: open.beginYear,
-          imageUrl: open.photoUrl,
-          releases: JSON.stringify(open.releases),
-          found: open.found,
-        },
-        update: {
-          genres: open.genres === null ? null : JSON.stringify(open.genres),
-          // Refresh the rest while we are here; a profile is only re-fetched
-          // when something was missing from it.
-          mbid: open.mbid,
-          bio: open.bio,
-          bioUrl: open.bioUrl,
-          area: open.area,
-          beginYear: open.beginYear,
-          imageUrl: open.photoUrl,
-          releases: JSON.stringify(open.releases),
-          found: open.found,
-          fetchedAt: new Date(),
-        },
+        create: { artistId: a.id, ...data },
+        // Refresh the rest while we are here; a profile is only re-fetched
+        // when something was missing from it.
+        update: { ...data, fetchedAt: new Date() },
       });
+      // The listing remembers its Deezer identity so later passes skip the search.
+      if (open.deezerId) {
+        await prisma.artist.update({ where: { id: a.id }, data: { deezerId: open.deezerId } }).catch(() => {});
+      }
       if (open.photoUrl) warmState.found++;
       warmState.lastName = a.name;
     } catch {

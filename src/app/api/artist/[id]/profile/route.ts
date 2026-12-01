@@ -92,10 +92,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   if (stale) {
     const hints = await prisma.artist.findUnique({
       where: { id },
-      select: { wikiTitle: true, country: true },
+      select: { wikiTitle: true, country: true, deezerId: true },
     });
     const open = await fetchOpenProfile(a.name, hints ?? {});
     const data = {
+      profileSource: open.source,
+      deezerId: open.deezerId,
+      fans: open.fans,
+      topTracks: JSON.stringify(open.topTracks),
+      externalUrl: open.deezerUrl,
       mbid: open.mbid,
       bio: open.bio,
       bioUrl: open.bioUrl,
@@ -112,12 +117,21 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       create: { artistId: id, ...data },
       update: data,
     });
+    if (open.deezerId && !hints?.deezerId) {
+      await prisma.artist.update({ where: { id }, data: { deezerId: open.deezerId } }).catch(() => {});
+    }
   }
 
   const releases = safeParse(profile?.releases) ?? [];
+  const topTracks = safeParse(profile?.topTracks) ?? [];
 
   const realGenres = parseGenres(profile?.genres);
   about.genre = primaryGenre(a.name, profile?.genres);
+
+  const row = await prisma.artist.findUnique({
+    where: { id },
+    select: { scene: true, sizedBy: true, fans: true, verifiedStreams: true, verifiedAt: true, country: true },
+  });
 
   return NextResponse.json({
     genres: realGenres,
@@ -128,6 +142,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     identity: profile?.found
       ? {
           mbid: profile.mbid,
+          deezerId: profile.deezerId,
+          deezerUrl: profile.externalUrl,
+          fans: profile.fans,
+          catalogue: profile.profileSource,
           bio: profile.bio,
           bioUrl: profile.bioUrl,
           area: profile.area,
@@ -135,6 +153,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
         }
       : null,
     releases,
+    topTracks,
+    provenance: {
+      scene: row?.scene ?? null,
+      country: row?.country ?? null,
+      sizedBy: row?.sizedBy ?? null,
+      fansAtListing: row?.fans ?? null,
+      verifiedStreams: row?.verifiedStreams ?? null,
+      verifiedAt: row?.verifiedAt ?? null,
+    },
   });
 }
 

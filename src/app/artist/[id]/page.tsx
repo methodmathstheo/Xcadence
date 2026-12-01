@@ -7,7 +7,7 @@ import { SeriesChart } from "@/components/charts/SeriesChart";
 import { LiveCell } from "@/components/LiveCell";
 import { Empty, Panel, Stat, TierBadge } from "@/components/ui";
 import {
-  AboutPanel, ArtistHeader, DiscographyPanel, type ProfilePayload,
+  AboutPanel, ArtistHeader, DiscographyPanel, TopTracksPanel, type ProfilePayload,
 } from "@/components/ArtistProfile";
 import { EVENT_LABEL } from "@/lib/sim/constants";
 import {
@@ -136,16 +136,23 @@ export default function ArtistPage({ params }: { params: Promise<{ id: string }>
             {a.genre} · debut {fmtSimDate(a.debutMs)} · contract = 1/
             {fmtCompact(a.unitScale)} of the royalty claim
           </p>
-          {profile?.identity?.mbid && (
-            <a
-              href={`https://musicbrainz.org/artist/${profile.identity.mbid}`}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="label mt-1 inline-block text-cyan hover:underline"
-            >
-              MusicBrainz ↗
-            </a>
-          )}
+          <p className="label mt-1 flex flex-wrap gap-3">
+            {profile?.identity?.deezerUrl && (
+              <a href={profile.identity.deezerUrl} target="_blank" rel="noreferrer noopener" className="text-cyan hover:underline">
+                Deezer{profile.identity.fans ? ` · ${fmtCompact(profile.identity.fans)} fans` : ""} ↗
+              </a>
+            )}
+            {profile?.identity?.mbid && (
+              <a href={`https://musicbrainz.org/artist/${profile.identity.mbid}`} target="_blank" rel="noreferrer noopener" className="text-cyan hover:underline">
+                MusicBrainz ↗
+              </a>
+            )}
+            {profile?.provenance?.verifiedStreams ? (
+              <span className="border border-up/50 px-1.5 py-px text-up" title="Streams from a distributor report the artist uploaded, approved by the venue owner">
+                verified streams
+              </span>
+            ) : null}
+          </p>
           </div>
         </div>
         <Link href="/trade" className="label border border-line-2 px-3 py-1.5 hover:border-accent hover:text-accent">
@@ -256,7 +263,10 @@ export default function ArtistPage({ params }: { params: Promise<{ id: string }>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_3fr]">
         <AboutPanel profile={profile} />
-        <DiscographyPanel profile={profile} />
+        <div className="flex flex-col gap-4">
+          <TopTracksPanel profile={profile} />
+          <DiscographyPanel profile={profile} />
+        </div>
       </div>
 
       <Panel title="Event log" bodyClass="max-h-[300px] overflow-auto">

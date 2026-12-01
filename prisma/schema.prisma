@@ -100,8 +100,21 @@ model Artist {
   wikiTitle String?
   /// ISO country code where known; steers the MusicBrainz lookup.
   country   String?
+  /// Which scene list brought the artist in ("UK plugg", "Chicago house"); null for the mainstream roster.
+  scene     String?
+  /// Deezer artist id, once resolved.
+  deezerId  Int?
+  /// Deezer fan count at listing, where the size came from it.
+  fans      Int?
+  /// What the opening size was anchored to: listeners | fans | streams | generated.
+  sizedBy   String?
+  /// Monthly streams from an approved distributor report, and when it was approved.
+  verifiedStreams Float?
+  verifiedAt      Float?
+  claimedBy       Int?
 
   profile   ArtistProfile?
+  claims    Claim[]
   months    ArtistMonth[]
   prices    PricePoint[]
   trades    Trade[]
@@ -138,6 +151,12 @@ model ArtistProfile {
   releases    String?
   found       Boolean  @default(false)
   fetchedAt   DateTime @default(now())
+  /// Deezer artist id, fan count, and JSON array of top tracks, where Deezer knows the artist.
+  deezerId    Int?
+  fans        Int?
+  topTracks   String?
+  /// Which catalogue the identity came from: deezer | musicbrainz.
+  profileSource String?
 }
 
 /// Monthly fundamental record: 36 months of seeded history then forward-generated.
@@ -256,6 +275,7 @@ model User {
   offeringPositions OfferingPosition[]
   trades       Trade[]
   equityPoints EquityPoint[]
+  claims   Claim[]
 }
 
 /// Opaque session token, stored hashed so a database read cannot impersonate.
@@ -399,4 +419,67 @@ model RosterCandidate {
   country   String?
   source    String
   fetchedAt Float
+}
+
+/// An artist named by a scene list or found by walking Deezer's related
+/// artists from one. Listed once Deezer confirms the act exists.
+model SceneArtist {
+  key        String  @id
+  name       String
+  chart      String
+  scene      String
+  city       String?
+  country    String?
+  /// Where the name came from: a scene list file, or "related:<deezer id>".
+  source     String
+  sourceUrl  String?
+  /// JSON array of alternative spellings to try when resolving.
+  aliases    String?
+  deezerId   Int?
+  fans       Int?
+  /// unverified | listed | nomatch | offchart
+  status     String  @default("unverified")
+  /// Whether this artist's related artists have been walked.
+  expanded   Boolean @default(false)
+  addedAt    Float
+  resolvedAt Float?
+
+  @@index([status])
+}
+
+/// A distributor report uploaded by an artist to put their listing on real
+/// streams. Pending until the venue owner approves it.
+model Claim {
+  id         Int    @id @default(autoincrement())
+  artistId   Int
+  artist     Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  userId     Int
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// distrokid
+  provider   String
+  /// The artist names the report carries, JSON array.
+  reportArtists String
+  /// Months the report covers, and the streams per month over the last twelve: JSON {"2026-01": 12345, ...}.
+  monthsCovered Int
+  monthly    String
+  /// Mean monthly streams over the last twelve reported months.
+  monthlyStreams Float
+  /// JSON object of store name → streams, for the summary.
+  byStore    String
+  /// pending | approved | rejected
+  status     String @default("pending")
+  note       String?
+  submittedAt Float
+  decidedAt   Float?
+
+  @@index([artistId])
+  @@index([status])
+}
+
+/// Small key/value store for things that are computed and kept, such as
+/// the fan-count calibration.
+model Setting {
+  key       String @id
+  value     String
+  updatedAt Float
 }

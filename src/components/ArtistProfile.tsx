@@ -13,7 +13,9 @@ export interface ProfilePayload {
   genreIsReal: boolean;
   avatar: string | null;
   identity: {
-    mbid: string | null; bio: string | null; bioUrl: string | null;
+    mbid: string | null; deezerId: number | null; deezerUrl: string | null;
+    fans: number | null; catalogue: "deezer" | "musicbrainz" | null;
+    bio: string | null; bioUrl: string | null;
     area: string | null; beginYear: number | null;
   } | null;
   about: {
@@ -24,6 +26,21 @@ export interface ProfilePayload {
     notable: { tMs: number; kind: string; headline: string }[];
   };
   releases: Release[];
+  topTracks: TopTrack[];
+  provenance: {
+    scene: string | null; country: string | null;
+    /** listeners | fans | streams | generated */
+    sizedBy: string | null; fansAtListing: number | null;
+    verifiedStreams: number | null; verifiedAt: number | null;
+  };
+}
+
+export interface TopTrack {
+  title: string;
+  link: string;
+  durationSec: number;
+  rank: number | null;
+  coverUrl: string | null;
 }
 
 interface Release {
@@ -101,6 +118,8 @@ export function AboutPanel({ profile }: { profile: ProfilePayload | null }) {
         </p>
       )}
 
+      <SizingNote profile={profile} />
+
       <div className="mt-4 border-t border-line pt-3">
         <div className="label mb-2">In this simulation</div>
         <p className="text-xs leading-relaxed text-fg-dim">
@@ -142,17 +161,93 @@ export function AboutPanel({ profile }: { profile: ProfilePayload | null }) {
       )}
 
       <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-fg-mute">
-        The biography, photograph, genre tags and discography are real, from Wikipedia,
-        MusicBrainz and Wikidata.
-        Everything under <span className="text-fg-dim">In this simulation</span> is not: listener
-        counts, royalties, tier, volatility, rank and every event listed are output from a seeded
-        random number generator and describe nobody.
+        The biography, photograph, genre tags, catalogue and top tracks are real, from Wikipedia,
+        {id?.catalogue === "musicbrainz" ? " MusicBrainz" : " Deezer"} and Wikidata. The opening
+        size is real too (see above). Everything else under{" "}
+        <span className="text-fg-dim">In this simulation</span> is not: the path listeners take
+        from that opening, royalties, tier, volatility, rank and every event listed are output
+        from a seeded random number generator and describe nobody.
       </p>
     </Panel>
   );
 }
 
-/** Discography. Real release groups from MusicBrainz, sleeves from the CAA. */
+/**
+ * Where the listing's opening size came from. Every artist has exactly one
+ * of these, and the reader should never have to guess which.
+ */
+function SizingNote({ profile }: { profile: ProfilePayload }) {
+  const p = profile.provenance;
+  const fans = profile.identity?.fans ?? p.fansAtListing;
+  let line: React.ReactNode;
+  switch (p.sizedBy) {
+    case "streams":
+      line = (
+        <>
+          <span className="text-up">Verified streams.</span> Opened at{" "}
+          {fmtCompact(p.verifiedStreams ?? 0)} streams a month, from a distributor report the artist
+          uploaded and the venue owner approved
+          {p.verifiedAt ? ` on ${new Date(p.verifiedAt).toLocaleDateString("en-GB")}` : ""}.
+        </>
+      );
+      break;
+    case "listeners":
+      line = <>Opened at this artist&apos;s real Spotify monthly listeners, from the public rankings.</>;
+      break;
+    case "fans":
+      line = (
+        <>
+          Below the public rankings&apos; 500k floor, so opened at a size estimated from{" "}
+          {fans ? `${fmtCompact(fans)} ` : ""}Deezer fans, by a fit against the artists that appear
+          in both.
+        </>
+      );
+      break;
+    case "generated":
+      line = <>No public audience figure for this name; the opening size was generated.</>;
+      break;
+    default:
+      line = <>Opened at this artist&apos;s public audience figure where one exists.</>;
+  }
+  return (
+    <div className="mt-4 border-t border-line pt-3">
+      <div className="label mb-2">
+        Opening size{p.scene ? ` · ${p.scene}` : ""}
+        {p.country ? ` · ${p.country}` : ""}
+      </div>
+      <p className="text-xs leading-relaxed text-fg-dim">{line}</p>
+    </div>
+  );
+}
+
+/** Top tracks, as Deezer ranks them. Titles link out; nothing plays here. */
+export function TopTracksPanel({ profile }: { profile: ProfilePayload | null }) {
+  const tracks = profile?.topTracks ?? [];
+  if (!profile || tracks.length === 0) return null;
+  return (
+    <Panel title="Top tracks" right={<span className="label">Deezer · by plays</span>}>
+      <ol className="divide-y divide-line/60">
+        {tracks.map((t, i) => (
+          <li key={t.link} className="flex items-center gap-3 px-3 py-1.5 text-xs">
+            <span className="num w-5 shrink-0 text-fg-mute">{i + 1}</span>
+            {t.coverUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={t.coverUrl} alt="" loading="lazy" className="h-6 w-6 shrink-0 border border-line-2 object-cover" />
+            )}
+            <a href={t.link} target="_blank" rel="noreferrer noopener" className="truncate text-fg hover:text-cyan hover:underline" title={t.title}>
+              {t.title}
+            </a>
+            <span className="num ml-auto shrink-0 text-fg-mute">
+              {Math.floor(t.durationSec / 60)}:{String(t.durationSec % 60).padStart(2, "0")}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  );
+}
+
+/** Discography. Real releases from Deezer or MusicBrainz, sleeves from the same source. */
 export function DiscographyPanel({ profile }: { profile: ProfilePayload | null }) {
   if (!profile) return null;
   const releases: Release[] = profile.releases ?? [];
@@ -163,8 +258,8 @@ export function DiscographyPanel({ profile }: { profile: ProfilePayload | null }
         <div className="px-4 py-8 text-center">
           <p className="text-sm text-fg-dim">No catalogue found for this name.</p>
           <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-fg-mute">
-            MusicBrainz returned no exact match, so nothing is shown. A catalogue is not something
-            this application will invent for a real person.
+            Neither Deezer nor MusicBrainz returned an exact match, so nothing is shown. A
+            catalogue is not something this application will invent for a real person.
           </p>
         </div>
       </Panel>
@@ -177,7 +272,8 @@ export function DiscographyPanel({ profile }: { profile: ProfilePayload | null }
       title="Discography"
       right={
         <span className="label">
-          MusicBrainz · {releases.length} releases · {albums} albums
+          {profile.identity?.catalogue === "musicbrainz" ? "MusicBrainz" : "Deezer"} ·{" "}
+          {releases.length} releases · {albums} albums
         </span>
       }
       bodyClass="max-h-[520px] overflow-auto p-3"
@@ -186,7 +282,11 @@ export function DiscographyPanel({ profile }: { profile: ProfilePayload | null }
         {releases.map((r) => (
           <li key={r.mbid}>
             <a
-              href={`https://musicbrainz.org/release-group/${r.mbid}`}
+              href={
+                r.mbid.startsWith("deezer:")
+                  ? `https://www.deezer.com/album/${r.mbid.slice("deezer:".length)}`
+                  : `https://musicbrainz.org/release-group/${r.mbid}`
+              }
               target="_blank"
               rel="noreferrer noopener"
               className="block hover:opacity-80"
