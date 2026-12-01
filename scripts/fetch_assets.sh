@@ -15,6 +15,20 @@ if [ "$MODE" = "verify" ]; then
   exit 0
 fi
 
+if [ "$MODE" = "mmprobe" ]; then
+  # The Methodmaths start page as served, so its fonts and colours can be matched exactly.
+  mkdir -p out/probe out/sites
+  curl -sL --max-time 40 -A "$UA" "https://www.methodmaths.info/start" -o out/probe/mm_start.html
+  echo "start page bytes=$(stat -c%s out/probe/mm_start.html)"
+  grep -o -i 'font-family:[^;}"]*' out/probe/mm_start.html | sort | uniq -c | sort -rn | head -30
+  grep -o -i 'https://[^"'"'"' )]*\(typekit\|fonts.googleapis\|use.fontawesome\|fonts.gstatic\)[^"'"'"' )]*' out/probe/mm_start.html | sort -u | head -20
+  CHROME="$(command -v google-chrome || true)"
+  "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1440,1800 --virtual-time-budget=15000 --screenshot=out/sites/methodmaths-start-tall.png "https://www.methodmaths.info/start" >/dev/null 2>&1
+  "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=390,1700 --virtual-time-budget=15000 --screenshot=out/sites/methodmaths-start-phone.png "https://www.methodmaths.info/start" >/dev/null 2>&1
+  ls -la out/sites
+  exit 0
+fi
+
 if [ "$MODE" = "igprobe" ]; then
   # What Instagram's public profile embed returns to a server address, to see which figures it still carries.
   mkdir -p out/probe
