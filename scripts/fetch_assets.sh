@@ -2,6 +2,7 @@
 # Runs on a GitHub runner. scripts/assets.mode picks the job:
 #   assets  fetch public brand images, site screenshots and Methodmaths short videos
 #   verify  screenshot the live site section by section and read its live figures
+#   bykaizen  screenshot the BYKAIZEN home page and print its security headers
 set -u
 MODE="$(head -n1 scripts/assets.mode | awk '{print $1}')"
 mkdir -p out
@@ -37,6 +38,17 @@ if [ "$MODE" = "igprobe" ]; then
     echo "ig $h $code bytes=$(stat -c%s "out/probe/ig_$h.html" 2>/dev/null)"
     grep -o -i '.\{70\}follower.\{90\}' "out/probe/ig_$h.html" | head -4
   done
+  exit 0
+fi
+
+if [ "$MODE" = "bykaizen" ]; then
+  # The BYKAIZEN home page as visitors see it, for its card in the Websites section.
+  mkdir -p out/sites
+  CHROME="$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)"
+  "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+    --window-size=1440,900 --virtual-time-budget=12000 --screenshot=out/sites/bykaizen.png "https://bykaizen.up.railway.app" >/dev/null 2>&1
+  [ -s out/sites/bykaizen.png ] && echo "shot bykaizen $(stat -c%s out/sites/bykaizen.png) bytes" || echo "FAILED shot bykaizen"
+  curl -sI --max-time 20 "https://bykaizen.up.railway.app" | tr -d '\r' | grep -i -E '^(HTTP|strict-transport|content-security|x-frame|x-content-type|referrer|permissions|cross-origin)' | tee out/bykaizen_headers.txt
   exit 0
 fi
 
