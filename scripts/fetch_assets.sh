@@ -3,6 +3,7 @@
 #   assets  fetch public brand images, site screenshots and Methodmaths short videos
 #   verify  screenshot the live site section by section and read its live figures
 #   bykaizen  screenshot the BYKAIZEN home page and print its security headers
+#   headers   print each live site's https status and security headers
 set -u
 MODE="$(head -n1 scripts/assets.mode | awk '{print $1}')"
 mkdir -p out
@@ -49,6 +50,20 @@ if [ "$MODE" = "bykaizen" ]; then
     --window-size=1440,900 --virtual-time-budget=12000 --screenshot=out/sites/bykaizen.png "https://bykaizen.up.railway.app" >/dev/null 2>&1
   [ -s out/sites/bykaizen.png ] && echo "shot bykaizen $(stat -c%s out/sites/bykaizen.png) bytes" || echo "FAILED shot bykaizen"
   curl -sI --max-time 20 "https://bykaizen.up.railway.app" | tr -d '\r' | grep -i -E '^(HTTP|strict-transport|content-security|x-frame|x-content-type|referrer|permissions|cross-origin)' | tee out/bykaizen_headers.txt
+  exit 0
+fi
+
+if [ "$MODE" = "headers" ]; then
+  # What each live site answers with: https status, whether plain http is sent on to https, and its security headers.
+  for h in bykaizen.up.railway.app theoelwell-web-production.up.railway.app henryhamilton-web-production.up.railway.app \
+           www.xcadencemusic.ai xcadencemusic.ai www.ascendmarkets.co.uk www.lqdf.co.uk web-production-497f8.up.railway.app; do
+    {
+      echo "== $h"
+      echo "http:  $(curl -s -o /dev/null --max-time 20 -w '%{http_code} -> %{redirect_url}' "http://$h/")"
+      echo "https: $(curl -s -o /dev/null --max-time 20 -w '%{http_code} tls=%{ssl_verify_result}' "https://$h/")"
+      curl -sI --max-time 20 -A "$UA" "https://$h/" | tr -d '\r' | grep -i -E '^(strict-transport|content-security|x-frame|x-content-type|referrer|permissions|cross-origin|x-powered-by|server|set-cookie)' | cut -c1-400
+    } 2>&1 | tee -a out/headers.txt
+  done
   exit 0
 fi
 

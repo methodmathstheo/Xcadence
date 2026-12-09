@@ -11,20 +11,23 @@ import Reels from "@/components/Reels";
 import { LatestStrip } from "@/components/LiveFeed";
 
 /* One colour per thing, taken from The St(art) artwork:
-   dark blue = Xcadence, tech and websites · purple = Methodmaths (its own brand colour) · dark green = DJ and nights · red = music. */
-type Tone = "navy" | "green" | "purple" | "red";
-const DOT: Record<Tone, string> = { navy: "bg-navy-hi", green: "bg-green-hi", purple: "bg-purple-hi", red: "bg-red-hi" };
-const BAR: Record<Tone, string> = { navy: "bg-album-navy", green: "bg-album-green", purple: "bg-album-purple", red: "bg-album-red" };
-const TEXT: Record<Tone, string> = { navy: "!text-navy-hi", green: "!text-green-hi", purple: "!text-purple-hi", red: "!text-red-hi" };
-const HOVER: Record<Tone, string> = { navy: "hover:text-navy-hi", green: "hover:text-green-hi", purple: "hover:text-purple-hi", red: "hover:text-red-hi" };
+   dark blue = Xcadence, tech and websites · purple = Methodmaths (its own brand colour) · dark green = DJ and nights · red = music.
+   Pink is BYKAIZEN's own accent. */
+type Tone = "navy" | "green" | "purple" | "red" | "pink";
+const DOT: Record<Tone, string> = { navy: "bg-navy-hi", green: "bg-green-hi", purple: "bg-purple-hi", red: "bg-red-hi", pink: "bg-pink-hi" };
+const BAR: Record<Tone, string> = { navy: "bg-album-navy", green: "bg-album-green", purple: "bg-album-purple", red: "bg-album-red", pink: "bg-album-pink" };
+const TEXT: Record<Tone, string> = { navy: "!text-navy-hi", green: "!text-green-hi", purple: "!text-purple-hi", red: "!text-red-hi", pink: "!text-pink-hi" };
+const HOVER: Record<Tone, string> = { navy: "hover:text-navy-hi", green: "hover:text-green-hi", purple: "hover:text-purple-hi", red: "hover:text-red-hi", pink: "hover:text-pink-hi" };
 
 const XC = "https://xcadencemusic.ai";
 const ASCEND = "https://www.ascendmarkets.co.uk";
 const MM = mm.url;
+const BK = "https://bykaizen.up.railway.app";
 
 const work: { tone: Tone; name: string; role: string; year: string; href: string | null; text: string }[] = [
   { tone: "navy", name: "Xcadence", role: "Founder", year: "2026 to now", href: XC, text: "xcadencemusic.ai. A simulated exchange for artist royalty shares: an automated market maker, 398 listed artists and a quant lab. Designed and built end to end." },
   { tone: "purple", name: "Methodmaths", role: "Chief Operations Officer", year: "2025 to now", href: MM, text: "Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side." },
+  { tone: "pink", name: "BYKAIZEN", role: "Co-founder · design", year: "2026", href: BK, text: "A black leather streetwear label built on kaizen, the Japanese idea of getting 1% better every day. Capsule 1 designed with Luke Carlton: crewneck, jeans, jackets, belts, a book-shaped charger and a watch. I built the site too." },
   { tone: "navy", name: "Websites", role: "Design and build for other people", year: "2026", href: "#websites", text: "Websites for other people, including the LQDF student fund, as well as my own." },
   { tone: "green", name: "DJ", role: "House, rap and RnB", year: "2026", href: "#dj", text: "Played the last set at Tape London for the album release of Irish rapper Travy (@travystop), with Static. Based across Essex, Notts / Loughborough and London." },
   { tone: "green", name: "Club promotion", role: "Promoter · London and Nottingham", year: "2026", href: "#dj", text: "Club promotion for the majority of London's Mayfair clubs, and in Nottingham for The Cell and the events Shapes and Green Room Sessions." },
@@ -34,10 +37,11 @@ const work: { tone: Tone; name: string; role: string; year: string; href: string
   { tone: "navy", name: "LQDF", role: "Website and quant models", year: "2026", href: null, text: "Loughborough Quantitative & Discretionary Fund, a student-run paper trading fund. Built the site, member logins and the fund's quant models." },
 ];
 
-const legend: [Tone, string][] = [["navy", "Xcadence, tech and websites"], ["purple", "Methodmaths"], ["green", "DJ and nights"], ["red", "Music"]];
+const legend: [Tone, string][] = [["navy", "Xcadence, tech and websites"], ["purple", "Methodmaths"], ["green", "DJ and nights"], ["red", "Music"], ["pink", "BYKAIZEN"]];
 
 /* Sites shown in the Websites section. Client sites that are parked for now are simply left out of this list. */
 const sites: { name: string; kind: string; bar: string; href: string | null; shot: string | null; text: string }[] = [
+  { name: "BYKAIZEN", kind: "Clothing label · co-founder", bar: "bykaizen.up.railway.app", href: BK, shot: "/sites/bykaizen.jpg", text: "The Capsule 1 lookbook: an animated one-page site with product films, the idea behind the label and an email sign-up." },
   { name: "LQDF", kind: "Student fund · Loughborough", bar: "lqdf.co.uk", href: null, shot: null, text: "Public site, sign-up and member logins for the Loughborough Quantitative & Discretionary Fund." },
   { name: "Ascend Markets", kind: "Markets research · co-founder", bar: "ascendmarkets.co.uk", href: ASCEND, shot: "/sites/ascend.jpg", text: "A student-led markets research site: one story a week, sorted by desk, with the team behind it." },
 ];
@@ -122,7 +126,7 @@ export default function Home() {
   const club = pick("DgGzpoOiPFk");
   const beats = ["DgVmzaoxjKy", "DgXfFHmoGhG", "Df2uU7wIy60", "DIZ_9Nyo7Le", "DH7VzfnI96p"].map((c) => pick(c));
   const feat = featuredMedia();
-  const ticker = ["Xcadencemusic.ai", "Methodmaths", "The St(art) 03.03.27", "DJ", "Websites", "Tape London", "Club promotion", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
+  const ticker = ["Xcadencemusic.ai", "Methodmaths", "BYKAIZEN", "The St(art) 03.03.27", "DJ", "Websites", "Tape London", "Club promotion", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
   const chips: [Tone, string, string][] = [["navy", "Xcadence", "#xcadence"], ["purple", "Methodmaths", "#methodmaths"], ["green", "DJ & nights", "#dj"], ["red", "The St(art)", "#music"]];
 
   return (
@@ -172,7 +176,7 @@ export default function Home() {
       <Section n="01" title="About" first>
         <p className="reveal max-w-3xl text-2xl leading-[1.25] text-bone sm:text-3xl lg:text-[2.6rem] lg:leading-[1.15]">
           I build things and put them in front of people: a music royalties exchange, a maths platform, club nights, records,
-          and websites for other people.
+          a clothing label, and websites for other people.
         </p>
         <p className="reveal mt-8 max-w-xl text-base leading-relaxed text-bone-2">
           Founder of Xcadence, operations at Methodmaths, producer as prodtagyourit, DJ and club promoter, and an economics

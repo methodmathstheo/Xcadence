@@ -2,7 +2,7 @@
 
 Personal portfolio. Next.js 16 + Tailwind 4, deployed on Railway (project TheoElwell) from the `theoelwell-site` branch.
 
-- `app/page.tsx`: all homepage copy, the Work list and the Xcadence feature.
+- `app/page.tsx`: all homepage copy, the Work list and the Xcadence feature. BYKAIZEN (the clothing label, live at bykaizen.up.railway.app, code in the `bykaizen` repo) has a Work row and a Websites card; its accent is `--color-pink-hi`.
 - `content/instagram.json`: gallery posts and links.
 - `content/socials.json`: public follower figures (snapshot, update by hand). Add private Insights figures to its `insights` array as { value, label, source } and they appear above the account rows.
 - Media lives on the Railway volume at /data/media and is served by `app/media/instagram/[file]/route.ts`.
@@ -15,7 +15,7 @@ The Follow section and the Methodmaths follower count read `/api/stats` and refr
 
 ## Brand images, screenshots and reels
 
-`.github/workflows/assets.yml` runs `scripts/fetch_assets.sh` on a GitHub runner whenever `scripts/assets.mode` changes, and pushes the results to the scratch branch `theoelwell-assets` (never the site branch). Mode `assets` fetches the Methodmaths logo and product shot, screenshots of live sites and the Methodmaths short videos; mode `verify` screenshots this site section by section and prints its live figures. Optimised copies live in `public/brand`, `public/sites` and `public/reels`.
+`.github/workflows/assets.yml` runs `scripts/fetch_assets.sh` on a GitHub runner whenever `scripts/assets.mode` changes, and pushes the results to the scratch branch `theoelwell-assets` (never the site branch). Mode `assets` fetches the Methodmaths logo and product shot, screenshots of live sites and the Methodmaths short videos; mode `verify` screenshots this site section by section and prints its live figures. Mode `bykaizen` screenshots the BYKAIZEN home page for its Websites card, and mode `headers` prints every live site's https status and security headers. Optimised copies live in `public/brand`, `public/sites` and `public/reels`.
 
 ## Security
 
