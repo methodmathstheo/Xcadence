@@ -19,11 +19,11 @@ if [ "$MODE" = "verify" ]; then
 fi
 
 if [ "$MODE" = "probe" ]; then
-  # Small copies of the site's own published stills, so a selection can be made by eye. Nothing here is new: each is already public on the site.
+  # Copies of the site's own published stills, so a selection can be made by eye. Nothing here is new: each is already public on the site.
   mkdir -p out/stills
   SITE="https://theoelwell-web-production.up.railway.app"
   for f in DgSo1cXCFcY_1.jpg DgSo1cXCFcY_3.jpg DgFABUFCCMq_8.jpg DgFABUFCCMq_7.jpg DgDazybxb8P_1.jpg Df9DAasIuOc_1.jpg Df0ig2mImlL_1.jpg DfiP2xOETRr_7.jpg De7_0VMiZUQ_1.jpg De0dVkziGgb_1.jpg De0dVkziGgb_2.jpg De0dVkziGgb_3.jpg De0dVkziGgb_4.jpg De0dVkziGgb_5.jpg De0dVkziGgb_6.jpg De0dVkziGgb_7.jpg; do
-    curl -s --max-time 40 "$SITE/media/instagram/$f" -o "/tmp/$f" && convert "/tmp/$f" -resize 520x520 -quality 72 "out/stills/$f" 2>/dev/null && echo "still $f $(identify -format '%wx%h' "/tmp/$f" 2>/dev/null)"
+    code=$(curl -s --max-time 60 -o "out/stills/$f" -w '%{http_code}' "$SITE/media/instagram/$f"); echo "still $f http=$code bytes=$(stat -c%s "out/stills/$f" 2>/dev/null)"
   done
   exit 0
 fi
