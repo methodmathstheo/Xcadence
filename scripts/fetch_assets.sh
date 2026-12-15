@@ -4,6 +4,7 @@
 #   verify  screenshot the live site section by section and read its live figures
 #   bykaizen  screenshot the BYKAIZEN home page and print its security headers
 #   headers   print each live site's https status and security headers
+#   probe     read the live feed and figures, and what TikTok and Instagram answer for existing and missing posts
 set -u
 MODE="$(head -n1 scripts/assets.mode | awk '{print $1}')"
 mkdir -p out
@@ -14,6 +15,29 @@ if [ "$MODE" = "verify" ]; then
   mkdir -p /tmp/pp && cp scripts/verify_live.mjs /tmp/pp/ && (cd /tmp/pp && npm i --silent --no-audit --no-fund puppeteer-core >/dev/null 2>&1)
   (cd /tmp/pp && node verify_live.mjs) 2>&1 | tee out/verify.log
   cp -r /tmp/pp/out/verify out/ 2>/dev/null
+  exit 0
+fi
+
+if [ "$MODE" = "probe" ]; then
+  # What the live site holds, and what TikTok and Instagram give a server for posts that exist and posts that do not.
+  mkdir -p out/probe
+  SITE="https://theoelwell-web-production.up.railway.app"
+  curl -s --max-time 30 "$SITE/api/feed" -o out/probe/feed.json; echo "feed bytes=$(stat -c%s out/probe/feed.json)"
+  curl -s --max-time 30 "$SITE/api/stats" -o out/probe/stats.json; echo "stats: $(head -c 600 out/probe/stats.json)"
+  code=$(curl -sL --max-time 30 -A "$UA" -H "accept-language: en-GB,en;q=0.9" -o out/probe/tiktok_theoelwell.html -w '%{http_code}' "https://www.tiktok.com/embed/@theoelwell"); echo "tiktok profile embed http=$code bytes=$(stat -c%s out/probe/tiktok_theoelwell.html)"
+  FIRST=$(grep -o '"id":"[0-9]\{15,22\}"' out/probe/tiktok_theoelwell.html | head -1 | grep -o '[0-9]\{15,22\}')
+  for id in "$FIRST" 7715977463209250070 7715975973098802454 7000000000000000001; do
+    for kind in video photo; do
+      code=$(curl -s --max-time 20 -A "$UA" -o "out/probe/oembed_${kind}_$id.json" -w '%{http_code}' "https://www.tiktok.com/oembed?url=https://www.tiktok.com/@theoelwell/$kind/$id")
+      echo "tiktok oembed $kind $id http=$code body=$(head -c 260 "out/probe/oembed_${kind}_$id.json" | tr '\n' ' ')"
+    done
+    code=$(curl -sL --max-time 20 -A "$UA" -o "out/probe/ttv2_$id.html" -w '%{http_code}' "https://www.tiktok.com/embed/v2/$id"); echo "tiktok embed v2 $id http=$code bytes=$(stat -c%s "out/probe/ttv2_$id.html")"
+  done
+  for c in DgA_sRoIRsX DgXfFHmoGhG AAAAAAAAAAA; do
+    code=$(curl -sL --max-time 30 -A "$UA" -H "accept-language: en-GB,en;q=0.9" -o "out/probe/igpost_$c.html" -w '%{http_code}' "https://www.instagram.com/p/$c/embed/captioned/")
+    f="out/probe/igpost_$c.html"
+    echo "ig post embed $c http=$code bytes=$(stat -c%s "$f") video_url=$(grep -c 'video_url' "$f") display_url=$(grep -c 'display_url' "$f") EmbeddedMedia=$(grep -c 'EmbeddedMedia' "$f") unavailable=$(grep -c -i 'may be broken\|unavailable\|removed' "$f") caption=$(grep -c 'Caption' "$f")"
+  done
   exit 0
 fi
 
