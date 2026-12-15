@@ -4,7 +4,7 @@
 #   verify  screenshot the live site section by section and read its live figures
 #   bykaizen  screenshot the BYKAIZEN home page and print its security headers
 #   headers   print each live site's https status and security headers
-#   probe     read the live feed and figures, and what TikTok and Instagram answer for existing and missing posts
+#   probe     small copies of the site's own published stills, for choosing a selection by eye
 set -u
 MODE="$(head -n1 scripts/assets.mode | awk '{print $1}')"
 mkdir -p out
@@ -19,15 +19,11 @@ if [ "$MODE" = "verify" ]; then
 fi
 
 if [ "$MODE" = "probe" ]; then
-  # How TikTok's own video page answers a server for a video still in the profile list, two that have left it,
-  # a photo post and an id that never existed: used to tell a deleted post from one that is merely older.
-  mkdir -p out/probe
-  for pair in video/7713970691132984598 video/7714158273938689302 video/7713707015838633238 photo/7715977463209250070 video/7715977463209250070 video/7000000000000000001; do
-    id="${pair#*/}"; kind="${pair%/*}"
-    code=$(curl -sL --max-time 30 -A "$UA" -H "accept-language: en-GB,en;q=0.9" -H "accept: text/html,application/xhtml+xml" -c /tmp/tt.jar -b /tmp/tt.jar -o "out/probe/ttpage_${kind}_$id.html" -w '%{http_code} %{url_effective}' "https://www.tiktok.com/@theoelwell/$kind/$id")
-    f="out/probe/ttpage_${kind}_$id.html"
-    echo "tiktok page $kind $id http=$code bytes=$(stat -c%s "$f") rehydration=$(grep -c '__UNIVERSAL_DATA_FOR_REHYDRATION__' "$f") statusCode=$(grep -o '"statusCode":[0-9]*' "$f" | head -3 | tr '\n' ' ') statusMsg=$(grep -o '"statusMsg":"[^"]*"' "$f" | head -2 | tr '\n' ' ') imagePost=$(grep -c 'imagePost' "$f")"
-    sleep 2
+  # Small copies of the site's own published stills, so a selection can be made by eye. Nothing here is new: each is already public on the site.
+  mkdir -p out/stills
+  SITE="https://theoelwell-web-production.up.railway.app"
+  for f in DgSo1cXCFcY_1.jpg DgSo1cXCFcY_3.jpg DgFABUFCCMq_8.jpg DgFABUFCCMq_7.jpg DgDazybxb8P_1.jpg Df9DAasIuOc_1.jpg Df0ig2mImlL_1.jpg DfiP2xOETRr_7.jpg De7_0VMiZUQ_1.jpg De0dVkziGgb_1.jpg De0dVkziGgb_2.jpg De0dVkziGgb_3.jpg De0dVkziGgb_4.jpg De0dVkziGgb_5.jpg De0dVkziGgb_6.jpg De0dVkziGgb_7.jpg; do
+    curl -s --max-time 40 "$SITE/media/instagram/$f" -o "/tmp/$f" && convert "/tmp/$f" -resize 520x520 -quality 72 "out/stills/$f" 2>/dev/null && echo "still $f $(identify -format '%wx%h' "/tmp/$f" 2>/dev/null)"
   done
   exit 0
 fi
@@ -43,17 +39,6 @@ if [ "$MODE" = "mmprobe" ]; then
   "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1440,1800 --virtual-time-budget=15000 --screenshot=out/sites/methodmaths-start-tall.png "https://www.methodmaths.info/start" >/dev/null 2>&1
   "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=390,1700 --virtual-time-budget=15000 --screenshot=out/sites/methodmaths-start-phone.png "https://www.methodmaths.info/start" >/dev/null 2>&1
   ls -la out/sites
-  exit 0
-fi
-
-if [ "$MODE" = "igprobe" ]; then
-  # What Instagram's public profile embed returns to a server address, to see which figures it still carries.
-  mkdir -p out/probe
-  for h in methodmaths theoelwell prodtagyourit; do
-    code=$(curl -sL --max-time 30 -A "$UA" -H "accept-language: en-GB,en;q=0.9" -o "out/probe/ig_$h.html" -w '%{http_code} %{url_effective}' "https://www.instagram.com/$h/embed/")
-    echo "ig $h $code bytes=$(stat -c%s "out/probe/ig_$h.html" 2>/dev/null)"
-    grep -o -i '.\{70\}follower.\{90\}' "out/probe/ig_$h.html" | head -4
-  done
   exit 0
 fi
 
