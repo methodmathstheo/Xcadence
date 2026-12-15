@@ -12,7 +12,7 @@ UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Ge
 
 if [ "$MODE" = "verify" ]; then
   mkdir -p /tmp/pp && cp scripts/verify_live.mjs /tmp/pp/ && (cd /tmp/pp && npm i --silent --no-audit --no-fund puppeteer-core >/dev/null 2>&1)
-  (cd /tmp/pp && GONE="tt_7714158273938689302.mp4,tt_7714158273938689302.jpg" node verify_live.mjs) 2>&1 | tee out/verify.log
+  (cd /tmp/pp && GONE="tt_7714158273938689302.mp4,tt_7714158273938689302.jpg" WAIT_FOR="$(sed -n 2p "$GITHUB_WORKSPACE/scripts/assets.mode")" node verify_live.mjs) 2>&1 | tee out/verify.log
   cp -r /tmp/pp/out/verify out/ 2>/dev/null
   exit 0
 fi

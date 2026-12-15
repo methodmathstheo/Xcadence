@@ -18,7 +18,8 @@ export default function Digitals({ own, lead, match, codes, instagram, initial }
     const re = new RegExp(match, "i");
     const followed = (feed?.items ?? []).filter((m) => !m.video && m.postUrl.includes("instagram.com") && (re.test(m.caption) || codes.some((c) => m.postShortcode.startsWith(`instagram:${c}:`))));
     const seen = new Set<string>();
-    return [...followed, ...own].filter((m) => (seen.has(m.file) ? false : (seen.add(m.file), true)));
+    // The listed set leads, in its own order; anything picked up from Instagram follows.
+    return [...own, ...followed].filter((m) => (seen.has(m.file) ? false : (seen.add(m.file), true)));
   }, [feed, own, match, codes]);
 
   if (digitals.length > 0) {
@@ -28,7 +29,7 @@ export default function Digitals({ own, lead, match, codes, instagram, initial }
           <span>Digitals</span>
           <span>{digitals.length} {digitals.length === 1 ? "frame" : "frames"} · tap one, then swipe</span>
         </p>
-        <div className={`grid gap-3 ${digitals.length === 1 ? "max-w-md grid-cols-1" : digitals.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"}`}>
+        <div className={`grid gap-3 ${digitals.length === 1 ? "max-w-md grid-cols-1" : digitals.length === 2 ? "max-w-3xl grid-cols-2" : digitals.length === 3 ? "grid-cols-3" : "grid-cols-2 lg:grid-cols-4"}`}>
           {digitals.map((m, i) => (
             <div key={m.file} className="reveal aspect-[3/4]">
               <Tile item={m} onClick={() => setOpen(i)} className="h-full" />
@@ -43,11 +44,11 @@ export default function Digitals({ own, lead, match, codes, instagram, initial }
   return (
     <>
       {lead && (
-        <div className="reveal aspect-[3/4] w-full max-w-md lg:ml-auto">
+        <div className="reveal aspect-[3/4] w-full max-w-md">
           <Tile item={lead} onClick={() => setOpen(0)} className="h-full" />
         </div>
       )}
-      <p className={`mono reveal ${lead ? "mt-4 max-w-md lg:ml-auto" : ""}`}>
+      <p className={`mono reveal ${lead ? "mt-4 max-w-md" : ""}`}>
         Recent digitals:{" "}
         <a href={instagram} target="_blank" rel="noreferrer" className="!text-bone hover:underline">
           on Instagram ↗

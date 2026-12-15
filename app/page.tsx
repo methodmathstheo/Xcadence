@@ -148,7 +148,7 @@ export default async function Home() {
   const feat = featuredMedia().filter(up);
   // Digitals: files and posts listed in content/modelling.json; followed Instagram posts captioned as digitals join them in the browser.
   const digitals: ResolvedMedia[] = [
-    ...modelling.files.map((file: string, i: number): ResolvedMedia => ({ file, video: false, alt: `Theo Elwell, digital ${i + 1}`, remote: "", src: file, videoSrc: null, postShortcode: `digital-${i + 1}`, postUrl: profile.instagram, caption: "", date: new Date().toISOString().slice(0, 10), location: "Digitals" })),
+    ...(modelling.files as { file: string; alt: string }[]).map((d, i): ResolvedMedia => ({ file: d.file, video: false, alt: d.alt, remote: "", src: d.file, thumb: d.file.replace(/\.jpg$/, "-thumb.jpg"), videoSrc: null, postShortcode: `digital-${i + 1}`, postUrl: profile.instagram, caption: "", date: "", location: "Digitals" })),
     ...(modelling.posts as string[]).flatMap((code) => posts.filter((p) => p.shortcode === code && !hidden.has(code)).flatMap((p) => p.media.filter((m) => !m.video).map((m) => resolveMedia(p, m)))),
   ];
   const lead = pick(modelling.lead[0] as string, (modelling.lead[1] as number) - 1);
@@ -440,14 +440,16 @@ export default async function Home() {
 
       {/* Modelling: black and white */}
       <section id="modelling" className="band band-ink scroll-mt-12 overflow-hidden px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
             <p className="mono reveal !text-bone/80">Model · Digitals</p>
             <h2 className="display reveal mt-4 text-[17vw] leading-[0.82] sm:text-[12vw] lg:text-[8vw]">Modelling</h2>
-            <p className="reveal mt-6 max-w-md text-lg leading-snug">
+          </div>
+          <div className="lg:col-span-5 lg:pb-2">
+            <p className="reveal max-w-md text-lg leading-snug">
               Digitals and recent shots. Based across Essex, Notts / Loughborough and London.
             </p>
-            <div className="reveal mt-8 flex flex-wrap gap-3">
+            <div className="reveal mt-6 flex flex-wrap gap-3">
               <a href={profile.instagram} target="_blank" rel="noreferrer" className="mono inline-flex w-fit items-center gap-3 bg-bone px-6 py-4 !text-ink transition-opacity hover:opacity-85">
                 DM for bookings →
               </a>
@@ -456,9 +458,9 @@ export default async function Home() {
               </a>
             </div>
           </div>
-          <div className="lg:col-span-6">
-            <Digitals own={digitals} lead={lead} match={modelling.match} codes={modelling.posts as string[]} instagram={profile.instagram} initial={feed} />
-          </div>
+        </div>
+        <div className="mt-10 lg:mt-14">
+          <Digitals own={digitals} lead={lead} match={modelling.match} codes={modelling.posts as string[]} instagram={profile.instagram} initial={feed} />
         </div>
       </section>
 

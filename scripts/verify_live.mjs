@@ -4,6 +4,16 @@ import fs from "node:fs";
 
 const SITE = "https://theoelwell-web-production.up.railway.app";
 fs.mkdirSync("out/verify", { recursive: true });
+// A push restarts the site. If WAIT_FOR is set, wait until the page carries that text (the new version is up), then let it settle.
+if (process.env.WAIT_FOR) {
+  let up = false;
+  for (let i = 0; i < 40 && !up; i++) {
+    up = await fetch(SITE + "/", { cache: "no-store" }).then((r) => r.text()).then((t) => t.includes(process.env.WAIT_FOR)).catch(() => false);
+    if (!up) await new Promise((r) => setTimeout(r, 6000));
+  }
+  console.log("new version answering:", up);
+  await new Promise((r) => setTimeout(r, 12000));
+}
 const head = async (path) => (await fetch(SITE + path, { headers: { range: "bytes=0-99" } })).status;
 try {
   const r = await fetch(SITE + "/api/stats");
@@ -77,6 +87,7 @@ for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
     videos: [...document.querySelectorAll("video")].map((v) => v.currentSrc.split("/").pop() + ":" + v.readyState + (v.paused ? ":paused" : ":playing")),
     broken: [...document.images].filter((im) => im.complete && im.naturalWidth === 0).map((im) => im.src.split("/").pop()),
     modelling: document.querySelector("#modelling")?.innerText.replace(/\s+/g, " ").slice(0, 300),
+    digitals: [...document.querySelectorAll("#modelling img")].map((im) => im.src.split("/").pop() + ":" + im.naturalWidth),
     follow: document.querySelector("#follow")?.innerText.replace(/\s+/g, " ").slice(0, 700),
   }));
   console.log(tag, JSON.stringify(info));

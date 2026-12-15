@@ -82,7 +82,7 @@ export default function Lightbox({ items, index, onClose, onIndex }: Props) {
 
   if (!item) return null;
 
-  const date = new Date(item.date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const date = item.date ? new Date(item.date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
   const tiktok = item.postUrl.includes("tiktok.com");
 
   const release = (e: React.PointerEvent) => {
@@ -169,8 +169,7 @@ export default function Lightbox({ items, index, onClose, onIndex }: Props) {
         <div className="mx-auto max-w-2xl">
           <div className="flex items-baseline justify-between gap-4">
             <p className="mono">
-              {date}
-              {item.location ? ` · ${item.location}` : ""}
+              {[date, item.location].filter(Boolean).join(" · ")}
               {typeof item.plays === "number" ? ` · ${item.plays.toLocaleString("en-GB")} views` : ""}
             </p>
             <div className="flex gap-4">

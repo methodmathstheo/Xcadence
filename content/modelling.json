@@ -1,6 +1,26 @@
 {
   "match": "\\bdigitals?\\b|\\bpolaroids?\\b",
   "posts": [],
-  "files": [],
-  "lead": ["DgSo1cXCFcY", 1]
+  "files": [
+    {
+      "file": "/modelling/digital-01.jpg",
+      "alt": "Theo Elwell, digitals: front"
+    },
+    {
+      "file": "/modelling/digital-02.jpg",
+      "alt": "Theo Elwell, digitals: front, half length"
+    },
+    {
+      "file": "/modelling/digital-03.jpg",
+      "alt": "Theo Elwell, digitals: profile"
+    },
+    {
+      "file": "/modelling/digital-04.jpg",
+      "alt": "Theo Elwell, digitals: front, close"
+    }
+  ],
+  "lead": [
+    "DgSo1cXCFcY",
+    1
+  ]
 }

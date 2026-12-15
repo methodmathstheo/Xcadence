@@ -40,6 +40,6 @@ The home page and gallery are rendered for each visit (`dynamic = "force-dynamic
 
 ## Modelling and digitals
 
-`content/modelling.json`: `files` lists digitals committed under `public/modelling/`, `posts` lists Instagram shortcodes to show as digitals, `match` is the caption pattern (default: the words "digitals" or "polaroids") by which a followed Instagram photo joins the Digitals grid on its own, and `lead` is the photo shown until there are any.
+`content/modelling.json`: `files` lists the digitals committed under `public/modelling/` (each needs a `-thumb.jpg` grid copy beside it, and its embedded location and device data stripped), `posts` lists Instagram shortcodes to show as digitals, `match` is the caption pattern (default: the words "digitals" or "polaroids") by which a followed Instagram photo joins the Digitals grid on its own, and `lead` is the photo shown until there are any.
 
 `content/instagram.json` → `profile.soundcloud` and `profile.spotify`: put the profile links there and the Music section shows Listen buttons.
