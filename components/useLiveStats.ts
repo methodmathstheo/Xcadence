@@ -19,8 +19,9 @@ async function load() {
   }
 }
 
-export function useLiveStats(): LiveStats | null {
-  const [stats, setStats] = useState<LiveStats | null>(current);
+/** `initial` is what the server knew when it sent the page, so the first paint already shows current figures. */
+export function useLiveStats(initial?: LiveStats | null): LiveStats | null {
+  const [stats, setStats] = useState<LiveStats | null>(current ?? initial ?? null);
   useEffect(() => {
     listeners.add(setStats);
     if (!timer) {

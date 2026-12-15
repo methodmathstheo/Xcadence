@@ -4,7 +4,6 @@
 #   verify  screenshot the live site section by section and read its live figures
 #   bykaizen  screenshot the BYKAIZEN home page and print its security headers
 #   headers   print each live site's https status and security headers
-#   probe     small copies of the site's own published stills, for choosing a selection by eye
 set -u
 MODE="$(head -n1 scripts/assets.mode | awk '{print $1}')"
 mkdir -p out
@@ -13,18 +12,8 @@ UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Ge
 
 if [ "$MODE" = "verify" ]; then
   mkdir -p /tmp/pp && cp scripts/verify_live.mjs /tmp/pp/ && (cd /tmp/pp && npm i --silent --no-audit --no-fund puppeteer-core >/dev/null 2>&1)
-  (cd /tmp/pp && node verify_live.mjs) 2>&1 | tee out/verify.log
+  (cd /tmp/pp && GONE="tt_7714158273938689302.mp4,tt_7714158273938689302.jpg" node verify_live.mjs) 2>&1 | tee out/verify.log
   cp -r /tmp/pp/out/verify out/ 2>/dev/null
-  exit 0
-fi
-
-if [ "$MODE" = "probe" ]; then
-  # Copies of the site's own published stills, so a selection can be made by eye. Nothing here is new: each is already public on the site.
-  mkdir -p out/stills
-  SITE="https://theoelwell-web-production.up.railway.app"
-  for f in DgSo1cXCFcY_1.jpg DgSo1cXCFcY_3.jpg DgFABUFCCMq_8.jpg DgFABUFCCMq_7.jpg DgDazybxb8P_1.jpg Df9DAasIuOc_1.jpg Df0ig2mImlL_1.jpg DfiP2xOETRr_7.jpg De7_0VMiZUQ_1.jpg De0dVkziGgb_1.jpg De0dVkziGgb_2.jpg De0dVkziGgb_3.jpg De0dVkziGgb_4.jpg De0dVkziGgb_5.jpg De0dVkziGgb_6.jpg De0dVkziGgb_7.jpg; do
-    code=$(curl -s --max-time 60 -o "out/stills/$f" -w '%{http_code}' "$SITE/media/instagram/$f"); echo "still $f http=$code bytes=$(stat -c%s "out/stills/$f" 2>/dev/null)"
-  done
   exit 0
 fi
 

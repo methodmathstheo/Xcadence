@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { hiddenCodes } from "@/lib/feed";
 
 // Serves site media from the Railway volume (MEDIA_DIR), falling back to public/.
 // Supports HTTP Range requests so videos stream and seek properly (Safari requires this).
+// A post that has been deleted from Instagram is not served any more, even by its direct address.
 
 export const dynamic = "force-dynamic";
 
@@ -21,15 +23,23 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   const { file } = await params;
   const name = path.basename(file);
   const type = TYPES[path.extname(name).toLowerCase()];
-  const p = type ? locate(name) : null;
-  if (!p) return new Response("Not found", { status: 404 });
+  // Files are named <post shortcode>_<n>.<ext>
+  const gone = hiddenCodes().has(name.replace(/_\d+\.[A-Za-z0-9]+$/, ""));
+  const p = type && !gone ? locate(name) : null;
+  if (!p) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
-  const size = fs.statSync(p).size;
+  const stat = fs.statSync(p);
+  const size = stat.size;
+  const modified = new Date(Math.floor(stat.mtimeMs / 1000) * 1000);
+  // Kept for a day, then re-checked: a post can be deleted, so nothing here is cached for good.
   const headers: Record<string, string> = {
     "Content-Type": type,
     "Accept-Ranges": "bytes",
-    "Cache-Control": "public, max-age=31536000, immutable",
+    "Cache-Control": "public, max-age=86400",
+    "Last-Modified": modified.toUTCString(),
   };
+  const since = Date.parse(req.headers.get("if-modified-since") || "");
+  if (!req.headers.get("range") && Number.isFinite(since) && since >= modified.getTime()) return new Response(null, { status: 304, headers });
 
   const range = req.headers.get("range");
   const m = range?.match(/bytes=(\d*)-(\d*)/);

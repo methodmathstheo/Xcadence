@@ -171,6 +171,7 @@ export default function Lightbox({ items, index, onClose, onIndex }: Props) {
             <p className="mono">
               {date}
               {item.location ? ` · ${item.location}` : ""}
+              {typeof item.plays === "number" ? ` · ${item.plays.toLocaleString("en-GB")} views` : ""}
             </p>
             <div className="flex gap-4">
               <button onClick={() => setShowCaption((s) => !s)} className="mono hover:text-bone transition-colors">

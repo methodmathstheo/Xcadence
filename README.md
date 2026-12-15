@@ -2,7 +2,7 @@
 
 Personal portfolio. Next.js 16 + Tailwind 4, deployed on Railway (project TheoElwell) from the `theoelwell-site` branch.
 
-- `app/page.tsx`: all homepage copy, the Work list and the Xcadence feature. BYKAIZEN (the clothing label, live at bykaizen.up.railway.app, code in the `bykaizen` repo) has a Work row and a Websites card; its accent is `--color-pink-hi`.
+- `app/page.tsx`: all homepage copy, the Work list, the Modelling section and the Xcadence feature. BYKAIZEN (the clothing label, live at bykaizen.up.railway.app, code in the `bykaizen` repo) has a Work row and a Websites card; its accent is `--color-pink-hi`.
 - `content/instagram.json`: gallery posts and links.
 - `content/socials.json`: public follower figures (snapshot, update by hand). Add private Insights figures to its `insights` array as { value, label, source } and they appear above the account rows.
 - Media lives on the Railway volume at /data/media and is served by `app/media/instagram/[file]/route.ts`.
@@ -11,11 +11,16 @@ Personal portfolio. Next.js 16 + Tailwind 4, deployed on Railway (project TheoEl
 
 ## Live figures
 
-The Follow section and the Methodmaths follower count read `/api/stats` and refresh each minute. `lib/live.ts` reads the public pages on the server (cached 15 minutes), falls back to figures pushed to the volume (`POST /api/stats` with the `INGEST_KEY` header, body `{"figures": {"mm": 17049, "ig": 1658, "prod": 44, "prodReelViews": 652, "ttViews": 44066, "ttFollowers": 704}}`), then to the snapshot in `content/socials.json`. A source that refuses the server is left alone for six hours. Start-up logs show which sources answered (`[live] ...`).
+The Follow section and the Methodmaths follower count come from `lib/live.ts`. The sync loop (below) hands it each figure as it reads it, and every read is also kept on the volume (`/data/live.json`), so a restart opens on the last known figures. For each figure the newest of three is shown: the latest read, figures pushed by hand (`POST /api/stats` with the `INGEST_KEY` header, body `{"figures": {"mm": 17049, "ig": 1658, "prod": 44, "prodReelViews": 652}}`), and the snapshot in `content/socials.json`. A read less than 25 minutes old shows as "Live"; anything older shows its date.
+
+- **TikTok views** are the sum of the play counts of every public post on `@theoelwell`: the posts in the profile's list, plus older ones the site holds (their exact counts are read from each post's own page). Deleting a post takes its plays off the total.
+- **Instagram** figures stay on the snapshot until a token is set (see below).
+
+The home page and gallery are rendered for each visit (`dynamic = "force-dynamic"`), so the HTML already carries the current figures and posts. Open pages re-read `/api/stats` and `/api/feed` each minute.
 
 ## Brand images, screenshots and reels
 
-`.github/workflows/assets.yml` runs `scripts/fetch_assets.sh` on a GitHub runner whenever `scripts/assets.mode` changes, and pushes the results to the scratch branch `theoelwell-assets` (never the site branch). Mode `assets` fetches the Methodmaths logo and product shot, screenshots of live sites and the Methodmaths short videos; mode `verify` screenshots this site section by section and prints its live figures. Mode `bykaizen` screenshots the BYKAIZEN home page for its Websites card, and mode `headers` prints every live site's https status and security headers. Optimised copies live in `public/brand`, `public/sites` and `public/reels`.
+`.github/workflows/assets.yml` runs `scripts/fetch_assets.sh` on a GitHub runner whenever `scripts/assets.mode` changes, and pushes the results to the scratch branch `theoelwell-assets` (never the site branch). Mode `assets` fetches the Methodmaths logo and product shot, screenshots of live sites and the Methodmaths short videos; mode `verify` screenshots this site section by section and prints its live figures and feed. Mode `bykaizen` screenshots the BYKAIZEN home page for its Websites card, and mode `headers` prints every live site's https status and security headers. Optimised copies live in `public/brand`, `public/sites` and `public/reels`.
 
 ## Security
 
@@ -23,13 +28,18 @@ The Follow section and the Methodmaths follower count read `/api/stats` and refr
 - The upload endpoints (`/api/ingest`, `POST /api/stats`) answer 403 unless `INGEST_KEY` is set in Railway. It is left empty; set a fresh random value only while loading media, then clear it again. While it is set, the policy also allows fetches from Instagram's media hosts.
 - No secrets live in the repository.
 
-## New posts, picked up automatically
+## Following the accounts: new posts, deleted posts
 
-`lib/feed.ts` runs every ten minutes on the server (started from `instrumentation.ts`):
+`lib/feed.ts` runs every five minutes on the server (started from `instrumentation.ts`). Each pass logs `[sync] ...` lines.
 
-- **TikTok**: reads the public profile embed for `@theoelwell`, copies any new video and its cover to the volume and lists it in `/data/feed.json`.
-- **Instagram**: Instagram gives servers an empty page, so this goes through Instagram's own API and only runs once a token is set in Railway. Variables: `INSTAGRAM_TOKEN` (@theoelwell), `INSTAGRAM_TOKEN_PRODUCTION` (@prodtagyourit), `INSTAGRAM_TOKEN_METHODMATHS` (follower count only). Each is a long-lived Instagram user token for a professional account with `instagram_business_basic`; the server refreshes it weekly and keeps the refreshed copy on the volume. With a token set, that account's follower count is live too.
+- **TikTok** (`@theoelwell`, no login needed): reads the public profile embed. New videos and their covers are copied to the volume; photo posts are copied from the post's own page. Everything is listed in `/data/feed.json`.
+- **Deleted on TikTok**: a post the site holds that is no longer in the profile's list is checked two ways. The list is in date order, so a post newer than its oldest entry must be in it; and the post's own page says whether it exists. Nothing is removed on one reading: the same answer has to come back about 45 seconds later, and for the page check TikTok must be showing the server another of the account's posts at that moment (so a block is never mistaken for a deletion). A removed post leaves `feed.json` and its files are deleted from the volume. Older posts that have simply dropped off the list are kept and re-checked at least every half hour.
+- **Instagram**: Instagram gives servers an empty page, so this goes through Instagram's own API and only runs once a token is set in Railway. Variables: `INSTAGRAM_TOKEN` (@theoelwell), `INSTAGRAM_TOKEN_PRODUCTION` (@prodtagyourit), `INSTAGRAM_TOKEN_METHODMATHS` (follower count only). Each is a long-lived Instagram user token for a professional account with `instagram_business_basic`; the server refreshes it weekly and keeps the refreshed copy on the volume. With a token set: the follower count is live, new posts are copied in, a followed post that is deleted is removed with its files, and a post from the site's own set (`content/instagram.json`) that is deleted is hidden: pages leave it out and `/media/instagram/<file>` answers 404 for it. A post from the site's own set is only judged deleted once Instagram's list has shown it at least once, and deletions are only judged from a complete list.
 
-The gallery page and the Latest strip read `/api/feed` and add those posts to the site's own set. Start-up and each pass log `[sync] ...` lines.
+`/api/feed` returns the followed posts and `rev`, which changes when one of the site's own posts is hidden or restored; an open page then re-renders itself (`FeedWatch` in `components/LiveFeed.tsx`).
+
+## Modelling and digitals
+
+`content/modelling.json`: `files` lists digitals committed under `public/modelling/`, `posts` lists Instagram shortcodes to show as digitals, `match` is the caption pattern (default: the words "digitals" or "polaroids") by which a followed Instagram photo joins the Digitals grid on its own, and `lead` is the photo shown until there are any.
 
 `content/instagram.json` → `profile.soundcloud` and `profile.spotify`: put the profile links there and the Music section shows Listen buttons.

@@ -1,25 +1,10 @@
-import { lastSync, readFeed } from "@/lib/feed";
+import { feedMedia, feedRev, lastSync } from "@/lib/feed";
 
-// Posts picked up since the site was built (TikTok, and Instagram where a token is set), shaped like the gallery's own items.
+// Posts the server is following (TikTok, and Instagram where a token is set), shaped like the gallery's own items.
+// `rev` changes when one of the site's own posts is deleted or restored. Open pages re-read this each minute.
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const items = readFeed().flatMap((p) =>
-    p.media.map((m, i) => ({
-      file: m.file,
-      poster: m.poster,
-      video: m.video,
-      alt: `${p.source === "tiktok" ? "TikTok" : "Instagram"} post by @${p.account}`,
-      remote: "",
-      src: m.video ? (m.poster ?? m.file) : m.file,
-      videoSrc: m.video ? m.file : null,
-      postShortcode: `${p.id}:${i}`,
-      postUrl: p.url,
-      caption: p.caption,
-      date: p.date,
-      location: p.source === "tiktok" ? `TikTok · @${p.account}` : `@${p.account}`,
-    })),
-  );
-  return Response.json({ checkedAt: lastSync(), items }, { headers: { "Cache-Control": "public, max-age=60" } });
+  return Response.json({ checkedAt: lastSync(), items: feedMedia(), rev: feedRev() }, { headers: { "Cache-Control": "public, max-age=20" } });
 }

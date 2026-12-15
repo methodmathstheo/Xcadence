@@ -1,29 +1,40 @@
 import { allMedia, featuredMedia, posts, profile, resolveMedia, type ResolvedMedia } from "@/lib/content";
+import { feedMedia, feedRev, hiddenCodes } from "@/lib/feed";
+import { getLiveStats } from "@/lib/live";
 import mm from "@/content/methodmaths.json";
+import modelling from "@/content/modelling.json";
 import FeaturedStrip from "@/components/FeaturedStrip";
+import MediaGrid from "@/components/MediaGrid";
 import Ticker from "@/components/Ticker";
 import Socials, { LiveCount } from "@/components/Socials";
-import MediaGrid from "@/components/MediaGrid";
 import LoopClip from "@/components/LoopClip";
 import Artwork from "@/components/Artwork";
 import XcadenceBlock from "@/components/XcadenceBlock";
 import Reels from "@/components/Reels";
-import { LatestStrip } from "@/components/LiveFeed";
+import Digitals from "@/components/Digitals";
+import { FeedWatch, LatestStrip, type Feed } from "@/components/LiveFeed";
+
+/* Rendered for each visit, from what the server knows at that moment: the posts it is following, the ones that
+   have been deleted, and the latest figures. Nothing here is frozen at build time. */
+export const dynamic = "force-dynamic";
 
 /* One colour per thing, taken from The St(art) artwork:
    dark blue = Xcadence, tech and websites · purple = Methodmaths (its own brand colour) · dark green = DJ and nights · red = music.
-   Pink is BYKAIZEN's own accent. */
-type Tone = "navy" | "green" | "purple" | "red" | "pink";
-const DOT: Record<Tone, string> = { navy: "bg-navy-hi", green: "bg-green-hi", purple: "bg-purple-hi", red: "bg-red-hi", pink: "bg-pink-hi" };
-const BAR: Record<Tone, string> = { navy: "bg-album-navy", green: "bg-album-green", purple: "bg-album-purple", red: "bg-album-red", pink: "bg-album-pink" };
-const TEXT: Record<Tone, string> = { navy: "!text-navy-hi", green: "!text-green-hi", purple: "!text-purple-hi", red: "!text-red-hi", pink: "!text-pink-hi" };
-const HOVER: Record<Tone, string> = { navy: "hover:text-navy-hi", green: "hover:text-green-hi", purple: "hover:text-purple-hi", red: "hover:text-red-hi", pink: "hover:text-pink-hi" };
+   Pink is BYKAIZEN's own accent. Modelling is black and white. */
+type Tone = "navy" | "green" | "purple" | "red" | "pink" | "bone";
+const DOT: Record<Tone, string> = { navy: "bg-navy-hi", green: "bg-green-hi", purple: "bg-purple-hi", red: "bg-red-hi", pink: "bg-pink-hi", bone: "bg-bone" };
+const BAR: Record<Tone, string> = { navy: "bg-album-navy", green: "bg-album-green", purple: "bg-album-purple", red: "bg-album-red", pink: "bg-album-pink", bone: "bg-bone/70" };
+const TEXT: Record<Tone, string> = { navy: "!text-navy-hi", green: "!text-green-hi", purple: "!text-purple-hi", red: "!text-red-hi", pink: "!text-pink-hi", bone: "!text-bone" };
+const HOVER: Record<Tone, string> = { navy: "hover:text-navy-hi", green: "hover:text-green-hi", purple: "hover:text-purple-hi", red: "hover:text-red-hi", pink: "hover:text-pink-hi", bone: "hover:text-bone-2" };
 
 const XC = "https://xcadencemusic.ai";
 const ASCEND = "https://www.ascendmarkets.co.uk";
 const MM = mm.url;
 const BK = "https://bykaizen.up.railway.app";
 
+const METHOD_MUSIC = "https://www.instagram.com/methodmusicsx/";
+
+/* `year` may be left empty where no date has been given. */
 const work: { tone: Tone; name: string; role: string; year: string; href: string | null; text: string }[] = [
   { tone: "navy", name: "Xcadence", role: "Founder", year: "2026 to now", href: XC, text: "xcadencemusic.ai. A simulated exchange for artist royalty shares: an automated market maker, 398 listed artists and a quant lab. Designed and built end to end." },
   { tone: "purple", name: "Methodmaths", role: "Chief Operations Officer", year: "2025 to now", href: MM, text: "Self-marking maths practice from KS1 to GCSE and 11+. I run operations and the direct-to-consumer side." },
@@ -31,13 +42,14 @@ const work: { tone: Tone; name: string; role: string; year: string; href: string
   { tone: "navy", name: "Websites", role: "Design and build for other people", year: "2026", href: "#websites", text: "Websites for other people, including the LQDF student fund, as well as my own." },
   { tone: "green", name: "DJ", role: "House, rap and RnB", year: "2026", href: "#dj", text: "Played the last set at Tape London for the album release of Irish rapper Travy (@travystop), with Static. Based across Essex, Notts / Loughborough and London." },
   { tone: "green", name: "Club promotion", role: "Promoter · London and Nottingham", year: "2026", href: "#dj", text: "Club promotion for the majority of London's Mayfair clubs, and in Nottingham for The Cell and the events Shapes and Green Room Sessions." },
-  { tone: "green", name: "Method Music", role: "Founder", year: "2026", href: "https://www.instagram.com/methodmusicessex/", text: "House, rap and RnB events across London and Essex." },
+  { tone: "green", name: "Method Music", role: "Founder", year: "2026", href: METHOD_MUSIC, text: "House, rap and RnB events across London and Essex." },
+  { tone: "bone", name: "Modelling", role: "Model", year: "", href: "#modelling", text: "Digitals and recent shots. For bookings, message me." },
   { tone: "red", name: "The St(art)", role: "Debut album · THEOELWELL", year: "03.03.27", href: "#music", text: "Produced as prodtagyourit. Out 3 March 2027." },
   { tone: "navy", name: "Ascend Markets", role: "Co-founder", year: "2026", href: ASCEND, text: "A weekly markets blog covering FX, equities, bonds, options and futures." },
   { tone: "navy", name: "LQDF", role: "Website and quant models", year: "2026", href: null, text: "Loughborough Quantitative & Discretionary Fund, a student-run paper trading fund. Built the site, member logins and the fund's quant models." },
 ];
 
-const legend: [Tone, string][] = [["navy", "Xcadence, tech and websites"], ["purple", "Methodmaths"], ["green", "DJ and nights"], ["red", "Music"], ["pink", "BYKAIZEN"]];
+const legend: [Tone, string][] = [["navy", "Xcadence, tech and websites"], ["purple", "Methodmaths"], ["green", "DJ and nights"], ["red", "Music"], ["pink", "BYKAIZEN"], ["bone", "Modelling"]];
 
 /* Sites shown in the Websites section. Client sites that are parked for now are simply left out of this list. */
 const sites: { name: string; kind: string; bar: string; href: string | null; shot: string | null; text: string }[] = [
@@ -117,24 +129,39 @@ function SiteFrame({ bar, name, shot }: { bar: string; name: string; shot: strin
 
 const ext = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {});
 
-export default function Home() {
-  const pick = (code: string, i = 0) => {
-    const post = posts.find((p) => p.shortcode === code)!;
-    return resolveMedia(post, post.media[i]);
+export default async function Home() {
+  // What the server is following, and which of the site's own posts have been deleted since they were added.
+  const hidden = hiddenCodes();
+  const feed: Feed = { items: feedMedia(), rev: feedRev() };
+  const stats = await getLiveStats();
+  const up = (m: ResolvedMedia) => !hidden.has(m.postShortcode);
+  const own = allMedia.filter(up);
+  /** One frame of one of the site's own posts, or null if that post has been deleted. */
+  const pick = (code: string, i = 0): ResolvedMedia | null => {
+    const post = hidden.has(code) ? undefined : posts.find((p) => p.shortcode === code);
+    const m = post?.media[i];
+    return post && m ? resolveMedia(post, m) : null;
   };
   const reel = pick("DgA_sRoIRsX"); // Tape London reel; the hero loops only the club section
   const club = pick("DgGzpoOiPFk");
-  const beats = ["DgVmzaoxjKy", "DgXfFHmoGhG", "Df2uU7wIy60", "DIZ_9Nyo7Le", "DH7VzfnI96p"].map((c) => pick(c));
-  const feat = featuredMedia();
-  const ticker = ["Xcadencemusic.ai", "Methodmaths", "BYKAIZEN", "The St(art) 03.03.27", "DJ", "Websites", "Tape London", "Club promotion", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
-  const chips: [Tone, string, string][] = [["navy", "Xcadence", "#xcadence"], ["purple", "Methodmaths", "#methodmaths"], ["green", "DJ & nights", "#dj"], ["red", "The St(art)", "#music"]];
+  const beats = ["DgVmzaoxjKy", "DgXfFHmoGhG", "Df2uU7wIy60", "DIZ_9Nyo7Le", "DH7VzfnI96p"].map((c) => pick(c)).filter((m): m is ResolvedMedia => !!m);
+  const feat = featuredMedia().filter(up);
+  // Digitals: files and posts listed in content/modelling.json; followed Instagram posts captioned as digitals join them in the browser.
+  const digitals: ResolvedMedia[] = [
+    ...modelling.files.map((file: string, i: number): ResolvedMedia => ({ file, video: false, alt: `Theo Elwell, digital ${i + 1}`, remote: "", src: file, videoSrc: null, postShortcode: `digital-${i + 1}`, postUrl: profile.instagram, caption: "", date: new Date().toISOString().slice(0, 10), location: "Digitals" })),
+    ...(modelling.posts as string[]).flatMap((code) => posts.filter((p) => p.shortcode === code && !hidden.has(code)).flatMap((p) => p.media.filter((m) => !m.video).map((m) => resolveMedia(p, m)))),
+  ];
+  const lead = pick(modelling.lead[0] as string, (modelling.lead[1] as number) - 1);
+  const ticker = ["Xcadencemusic.ai", "Methodmaths", "BYKAIZEN", "The St(art) 03.03.27", "DJ", "Modelling", "Websites", "Tape London", "Club promotion", "Method Music", "prodtagyourit", "Ascend Markets", "LQDF"];
+  const chips: [Tone, string, string][] = [["navy", "Xcadence", "#xcadence"], ["purple", "Methodmaths", "#methodmaths"], ["green", "DJ & nights", "#dj"], ["red", "The St(art)", "#music"], ["bone", "Modelling", "#modelling"]];
 
   return (
     <>
+      <FeedWatch initial={feed} />
       {/* Hero */}
       <section className="dusk-hero grain relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
         <div className="absolute inset-y-0 right-0 w-full lg:w-[44%] lg:[mask-image:linear-gradient(to_right,transparent,black_30%)]">
-          <LoopClip src={reel.videoSrc!} poster={reel.src} start={4.2} end={9.0} className="h-full w-full object-cover" />
+          {reel?.videoSrc && <LoopClip src={reel.videoSrc} poster={reel.src} start={4.2} end={9.0} className="h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/20 lg:from-ink/80 lg:via-transparent lg:to-transparent" />
         </div>
         <div className="relative px-5 pb-6 sm:px-8 lg:px-12 lg:pb-8">
@@ -143,7 +170,7 @@ export default function Home() {
               <span className="pulse inline-block h-2 w-2 rounded-full bg-red-hi" />
               The St(art) · 03.03.27
             </a>
-            <span className="mono !text-bone/80">Founder · Producer · DJ · Promoter</span>
+            <span className="mono !text-bone/80">Founder · Producer · DJ · Model · Promoter</span>
             <span className="mono !text-bone/80">Essex · Notts / Loughborough · London</span>
           </div>
           <h1 className="display rise rise-2 text-[26vw] text-bone sm:text-[20vw] lg:text-[16vw]">
@@ -179,9 +206,9 @@ export default function Home() {
           a clothing label, and websites for other people.
         </p>
         <p className="reveal mt-8 max-w-xl text-base leading-relaxed text-bone-2">
-          Founder of Xcadence, operations at Methodmaths, producer as prodtagyourit, DJ and club promoter, and an economics
-          student at Loughborough. Based across Essex, Notts / Loughborough and London. If you want a website, beats or a set,
-          message me.
+          Founder of Xcadence, operations at Methodmaths, producer as prodtagyourit, DJ and club promoter, model, and an
+          economics student at Loughborough. Based across Essex, Notts / Loughborough and London. If you want a website,
+          beats, a set or a shoot, message me.
         </p>
         <div className="reveal mt-6 flex flex-wrap gap-x-6 gap-y-2">
           <a href={profile.linkedin} target="_blank" rel="noreferrer" className="mono hover:text-bone">LinkedIn ↗</a>
@@ -212,7 +239,7 @@ export default function Home() {
                 ) : (
                   <span className="display text-3xl sm:text-4xl">{w.name}</span>
                 )}
-                <p className={`mono mt-2 ${TEXT[w.tone]}`}>{w.role} · {w.year}</p>
+                <p className={`mono mt-2 ${TEXT[w.tone]}`}>{w.role}{w.year ? ` · ${w.year}` : ""}</p>
               </div>
               <p className="text-sm leading-relaxed text-bone-2 sm:col-span-7 sm:pt-2">{w.text}</p>
             </li>
@@ -288,7 +315,7 @@ export default function Home() {
               <div className="reveal flex flex-wrap items-center gap-x-6 gap-y-3 pt-1.5">
                 <a href={MM} target="_blank" rel="noreferrer" className="mm-btn bg-mm-orange">Start your free 7-day trial</a>
                 <a href={mm.instagram} target="_blank" rel="noreferrer" className="text-[15px] font-semibold text-white transition-colors hover:text-mm-yellow">
-                  <LiveCount id="mm" /> followers on Instagram ↗
+                  <LiveCount id="mm" initial={stats} /> followers on Instagram ↗
                 </a>
               </div>
               <div className="reveal mt-2 flex flex-wrap gap-3 border-t border-white/30 pt-[18px]">
@@ -351,7 +378,7 @@ export default function Home() {
               {[
                 ["Tape London", "Last set at the album release of Irish rapper Travy (@travystop), with Static"],
                 ["Club promotion", "Most of London's Mayfair clubs. In Nottingham: The Cell, and the events Shapes and Green Room Sessions"],
-                ["Method Music", "Founder. House, rap and RnB events"],
+                ["Method Music", "Founder. House, rap and RnB events · @methodmusicsx"],
               ].map(([a, b]) => (
                 <li key={a} className="flex flex-col gap-1 border-b border-bone/20 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                   <span className="display shrink-0 text-2xl sm:text-3xl">{a}</span>
@@ -361,7 +388,7 @@ export default function Home() {
             </ol>
           </div>
           <div className="reveal flex flex-col justify-end gap-6 lg:col-span-5">
-            <video src={club.videoSrc!} poster={club.src} muted loop playsInline autoPlay preload="metadata" className="aspect-[4/3] w-full rounded-lg border border-bone/15 object-cover" />
+            {club?.videoSrc && <video src={club.videoSrc} poster={club.src} muted loop playsInline autoPlay preload="metadata" className="aspect-[4/3] w-full rounded-lg border border-bone/15 object-cover" />}
             <p className="text-lg leading-snug">
               House, rap and RnB. Based across Essex, Notts / Loughborough and London.
             </p>
@@ -400,12 +427,38 @@ export default function Home() {
             )}
           </div>
         )}
-        <div className="reveal mt-14">
-          <div className="mb-4 flex items-end justify-between">
-            <p className="mono">Beats · previews</p>
-            <a href="https://www.instagram.com/prodtagyourit/" target="_blank" rel="noreferrer" className="mono hover:text-red-hi transition-colors">@prodtagyourit →</a>
+        {beats.length > 0 && (
+          <div className="reveal mt-14">
+            <div className="mb-4 flex items-end justify-between">
+              <p className="mono">Beats · previews</p>
+              <a href="https://www.instagram.com/prodtagyourit/" target="_blank" rel="noreferrer" className="mono hover:text-red-hi transition-colors">@prodtagyourit →</a>
+            </div>
+            <MediaGrid items={beats} filters={false} />
           </div>
-          <MediaGrid items={beats} filters={false} />
+        )}
+      </section>
+
+      {/* Modelling: black and white */}
+      <section id="modelling" className="band band-ink scroll-mt-12 overflow-hidden px-5 py-16 text-bone sm:px-8 lg:px-12 lg:py-24">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="mono reveal !text-bone/80">Model · Digitals</p>
+            <h2 className="display reveal mt-4 text-[17vw] leading-[0.82] sm:text-[12vw] lg:text-[8vw]">Modelling</h2>
+            <p className="reveal mt-6 max-w-md text-lg leading-snug">
+              Digitals and recent shots. Based across Essex, Notts / Loughborough and London.
+            </p>
+            <div className="reveal mt-8 flex flex-wrap gap-3">
+              <a href={profile.instagram} target="_blank" rel="noreferrer" className="mono inline-flex w-fit items-center gap-3 bg-bone px-6 py-4 !text-ink transition-opacity hover:opacity-85">
+                DM for bookings →
+              </a>
+              <a href="/gallery" className="mono inline-flex w-fit items-center gap-3 border border-bone/30 px-6 py-4 !text-bone transition-colors hover:border-bone">
+                All photos →
+              </a>
+            </div>
+          </div>
+          <div className="lg:col-span-6">
+            <Digitals own={digitals} lead={lead} match={modelling.match} codes={modelling.posts as string[]} instagram={profile.instagram} initial={feed} />
+          </div>
         </div>
       </section>
 
@@ -420,16 +473,20 @@ export default function Home() {
         </div>
         <p className="mono reveal mb-5 flex items-center gap-2">
           <span className="pulse inline-block h-1.5 w-1.5 rounded-full bg-green-hi" />
-          New posts from TikTok and Instagram land here on their own · swipe across
+          Newest first, straight from the feeds · swipe across
         </p>
-        <LatestStrip base={allMedia} />
-        <p className="mono reveal mb-5 mt-14">Selected</p>
-        <FeaturedStrip items={feat} />
+        <LatestStrip base={own} initial={feed} />
+        {feat.length > 0 && (
+          <>
+            <p className="mono reveal mb-5 mt-14">Selected</p>
+            <FeaturedStrip items={feat} />
+          </>
+        )}
       </section>
 
       {/* Follow */}
       <Section n="04" title="Follow" id="follow">
-        <Socials />
+        <Socials initial={stats} />
       </Section>
     </>
   );

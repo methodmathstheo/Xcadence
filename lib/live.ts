@@ -2,18 +2,20 @@ import fs from "node:fs";
 import path from "node:path";
 import socials from "@/content/socials.json";
 
-/* Live public figures, read by the server and cached.
-   For each account the order of trust is: a live read of its public page, then the last figures pushed
-   to the volume (POST /api/stats), then the snapshot committed in content/socials.json. */
+/* The follower and view figures the site shows.
+   The sync loop (lib/feed.ts) reads them every few minutes and hands them over through recordLive. Each read is
+   also kept on the volume, so a restart shows the last known figures straight away instead of an older snapshot.
+   For each figure the newest of these is shown: the latest read, figures pushed to the volume by hand
+   (POST /api/stats), and the snapshot committed in content/socials.json. */
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const FRESH_MS = 10 * 60 * 1000; // a good read is served for this long before a background refresh
-const RETRY_MS = 6 * 60 * 60 * 1000; // a source that refuses is left alone for this long
-const STALE_MS = 24 * 60 * 60 * 1000; // a live read older than this no longer counts as live
 const MEDIA_DIR = process.env.MEDIA_DIR || "/data/media";
-export const PUSHED_FILE = path.join(path.dirname(MEDIA_DIR), "stats.json");
+const DATA_DIR = path.dirname(MEDIA_DIR);
+export const PUSHED_FILE = path.join(DATA_DIR, "stats.json");
+const LIVE_FILE = path.join(DATA_DIR, "live.json");
+/** A read newer than this is shown as live; an older one is shown with its date. */
+const LIVE_FOR_MS = 25 * 60 * 1000;
 
-export type Source = "live" | "pushed" | "snapshot";
+export type Source = "live" | "last" | "pushed" | "snapshot";
 export type Entry = { value: number; extraValue: number | null; source: Source; asOf: string };
 export type LiveStats = { checkedAt: string; values: Record<string, Entry>; totals: { followers: number; views: number } };
 
@@ -31,72 +33,42 @@ const SNAPSHOT: Record<Figure, number> = {
   ttViews: platform("tt").value ?? 0,
   ttFollowers: platform("tt").extraValue ?? 0,
 };
+/* Follower counts move slowly, so a read far from the last known one is treated as a misread.
+   View totals are a sum over posts and can fall a long way when a post is deleted, so they are taken as read. */
+const SLOW: Figure[] = ["mm", "ig", "prod", "ttFollowers"];
 
-async function page(url: string): Promise<string> {
-  const r = await fetch(url, {
-    headers: { "user-agent": UA, "accept-language": "en-GB,en;q=0.9", accept: "text/html,application/xhtml+xml,*/*;q=0.8" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.text();
-}
+// Kept on globalThis so the sync loop and the route handlers share one set of figures even when bundled apart.
+type State = { live: Map<Figure, Read>; loaded: boolean; saving: ReturnType<typeof setTimeout> | null };
+const g = globalThis as unknown as { __liveFigures?: State };
+const state = (g.__liveFigures ??= { live: new Map(), loaded: false, saving: null });
 
-/** TikTok's public embed page for a profile: follower count and the play count of each listed video. */
-async function tiktok(handle: string): Promise<Partial<Record<Figure, number>>> {
-  const html = await page(`https://www.tiktok.com/embed/@${handle}`);
-  const followers = html.match(/"followerCount"\s*:\s*"?(\d+)/);
-  const plays = new Map<string, number>();
-  for (const m of html.matchAll(/"playCount"\s*:\s*"?(\d+)/g)) {
-    // Key each count by the video id nearest before it, so a page that repeats its data is not counted twice.
-    const before = html.slice(Math.max(0, m.index - 2500), m.index);
-    const ids = [...before.matchAll(/"id"\s*:\s*"(\d{15,22})"/g)];
-    plays.set(ids.length ? ids[ids.length - 1][1] : `at${m.index}`, Number(m[1]));
+function load() {
+  if (state.loaded) return;
+  state.loaded = true;
+  try {
+    const j = JSON.parse(fs.readFileSync(LIVE_FILE, "utf8")) as Record<string, Read>;
+    for (const k of FIGURES) {
+      const r = j?.[k];
+      if (r && Number.isFinite(r.value) && r.value >= 0 && Number.isFinite(r.at) && !state.live.has(k)) state.live.set(k, { value: r.value, at: r.at });
+    }
+  } catch {
+    // Nothing kept yet.
   }
-  if (!followers || plays.size === 0) throw new Error("no figures in the page");
-  return { ttFollowers: Number(followers[1]), ttViews: [...plays.values()].reduce((a, b) => a + b, 0) };
 }
 
-const SOURCES: Record<string, () => Promise<Partial<Record<Figure, number>>>> = {
-  "tiktok @theoelwell": () => tiktok("theoelwell"),
-};
-/* Instagram gives servers an empty page, so its follower counts are not read here. They arrive through
-   Instagram's own API when a token is set (see lib/feed.ts), which calls recordLive below. */
-
-// Kept on globalThis so the start-up read and the route handlers share one cache even when bundled apart.
-type State = { live: Map<Figure, Read>; lastTry: Map<string, { at: number; ok: boolean }>; inflight: Map<string, Promise<void>> };
-const g = globalThis as unknown as { __liveStats?: State };
-const { live, lastTry, inflight } = (g.__liveStats ??= { live: new Map(), lastTry: new Map(), inflight: new Map() });
-
-/** A live figure is only believed if it is in the same range as the last known one. */
-const plausible = (figure: Figure, v: number) => {
-  const known = live.get(figure)?.value ?? readPushed()?.figures[figure] ?? SNAPSHOT[figure];
-  return Number.isFinite(v) && v > 0 && (known === 0 || (v >= known * 0.4 && v <= known * 8));
-};
-
-function refresh(name: string): Promise<void> {
-  const running = inflight.get(name);
-  if (running) return running;
-  const job = SOURCES[name]()
-    .then((figures) => {
-      const got: string[] = [];
-      for (const [k, v] of Object.entries(figures) as [Figure, number][]) {
-        if (!plausible(k, v)) throw new Error(`${k}=${v} is out of range`);
-        live.set(k, { value: v, at: Date.now() });
-        got.push(`${k}=${v}`);
-      }
-      lastTry.set(name, { at: Date.now(), ok: true });
-      console.log(`[live] ${name}: ok ${got.join(" ")}`);
-    })
-    .catch((e) => {
-      lastTry.set(name, { at: Date.now(), ok: false });
-      console.log(`[live] ${name}: unavailable (${e instanceof Error ? e.message : String(e)})`);
-    })
-    .finally(() => {
-      inflight.delete(name);
-    });
-  inflight.set(name, job);
-  return job;
+function saveSoon() {
+  if (state.saving) return;
+  state.saving = setTimeout(() => {
+    state.saving = null;
+    try {
+      if (!fs.existsSync(DATA_DIR)) return; // no volume (local preview)
+      const tmp = `${LIVE_FILE}.${process.pid}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(state.live)));
+      fs.renameSync(tmp, LIVE_FILE);
+    } catch {
+      // The figures stay in memory; the next read tries again.
+    }
+  }, 1500);
 }
 
 type Pushed = { capturedAt: string; figures: Partial<Record<Figure, number>> };
@@ -109,28 +81,38 @@ function readPushed(): Pushed | null {
   }
 }
 
-/** A figure read by another part of the server (the Instagram API pass). */
-export function recordLive(figure: Figure, value: number) {
-  if (Number.isFinite(value) && value >= 0) live.set(figure, { value: Math.round(value), at: Date.now() });
+/** A figure read just now by the sync loop. Returns false if it was not believed. */
+export function recordLive(figure: Figure, value: number): boolean {
+  load();
+  if (!Number.isFinite(value) || value < 0) return false;
+  const v = Math.round(value);
+  if (SLOW.includes(figure)) {
+    const known = state.live.get(figure)?.value ?? readPushed()?.figures[figure] ?? SNAPSHOT[figure];
+    if (known > 0 && (v < known * 0.4 || v > known * 8)) {
+      console.log(`[live] ${figure}=${v} is far from the last known ${known}: not used`);
+      return false;
+    }
+  }
+  state.live.set(figure, { value: v, at: Date.now() });
+  saveSoon();
+  return true;
 }
 
 export async function getLiveStats(): Promise<LiveStats> {
+  load();
   const now = Date.now();
-  const first: Promise<void>[] = [];
-  for (const name of Object.keys(SOURCES)) {
-    const t = lastTry.get(name);
-    if (!t) first.push(refresh(name)); // never tried: wait for it once
-    else if (now - t.at > (t.ok ? FRESH_MS : RETRY_MS)) void refresh(name); // due: refresh behind this response
-  }
-  if (first.length) await Promise.all(first);
-
   const pushed = readPushed();
   const get = (figure: Figure): { value: number; source: Source; asOf: string } => {
-    const l = live.get(figure);
-    if (l && now - l.at < STALE_MS) return { value: l.value, source: "live", asOf: new Date(l.at).toISOString() };
+    let best: { value: number; source: Source; asOf: string } = { value: SNAPSHOT[figure], source: "snapshot", asOf: socials.capturedAt };
     const p = pushed?.figures[figure];
-    if (typeof p === "number" && pushed!.capturedAt >= socials.capturedAt) return { value: p, source: "pushed", asOf: pushed!.capturedAt };
-    return { value: SNAPSHOT[figure], source: "snapshot", asOf: socials.capturedAt };
+    if (typeof p === "number" && pushed!.capturedAt >= best.asOf.slice(0, 10)) best = { value: p, source: "pushed", asOf: pushed!.capturedAt };
+    const l = state.live.get(figure);
+    if (l) {
+      const asOf = new Date(l.at).toISOString();
+      if (now - l.at < LIVE_FOR_MS) best = { value: l.value, source: "live", asOf };
+      else if (asOf.slice(0, 10) >= best.asOf.slice(0, 10)) best = { value: l.value, source: "last", asOf };
+    }
+    return best;
   };
 
   const f = Object.fromEntries(FIGURES.map((k) => [k, get(k)])) as Record<Figure, ReturnType<typeof get>>;

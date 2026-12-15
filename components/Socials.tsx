@@ -1,6 +1,7 @@
 "use client";
 
 import socials from "@/content/socials.json";
+import type { LiveStats } from "@/lib/live";
 import { useLiveStats } from "@/components/useLiveStats";
 
 const fmt = (n: number) => n.toLocaleString("en-GB");
@@ -12,9 +13,9 @@ const day = (iso: string) => new Date(iso.slice(0, 10) + "T12:00:00Z").toLocaleD
 const DOT: Record<string, string> = { red: "bg-red-hi", navy: "bg-navy-hi", green: "bg-green-hi", purple: "bg-purple-hi", bone: "bg-bone" };
 const HOVER: Record<string, string> = { red: "group-hover:text-red-hi", navy: "group-hover:text-navy-hi", green: "group-hover:text-green-hi", purple: "group-hover:text-purple-hi", bone: "group-hover:text-bone" };
 
-/** Follower and view figures. Opens on the saved snapshot, then takes live figures from /api/stats and re-checks each minute. */
-export default function Socials() {
-  const live = useLiveStats();
+/** Follower and view figures. Opens on what the server knew when it sent the page, then re-reads /api/stats each minute. */
+export default function Socials({ initial }: { initial?: LiveStats | null }) {
+  const live = useLiveStats(initial);
   const totals = live?.totals ?? socials.totals;
   const anyLive = live ? Object.values(live.values).some((v) => v.source === "live") : false;
   const checked = live ? new Date(live.checkedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : null;
@@ -70,7 +71,8 @@ export default function Socials() {
           );
         })}
       </ul>
-      <p className="mono mt-4" style={{ color: "var(--color-bone-3)" }}>
+      {/* The time is printed in the visitor's own time zone, so the server's version of this line may differ. */}
+      <p className="mono mt-4" style={{ color: "var(--color-bone-3)" }} suppressHydrationWarning>
         {anyLive ? `Live figures read from the public pages, last checked ${checked}` : "Public figures, dated per account"}
       </p>
     </div>
@@ -78,8 +80,8 @@ export default function Socials() {
 }
 
 /** A single live figure for use inside a sentence, with the snapshot as its fallback. */
-export function LiveCount({ id, extra = false }: { id: "mm" | "ig" | "tt" | "prod"; extra?: boolean }) {
-  const live = useLiveStats();
+export function LiveCount({ id, extra = false, initial }: { id: "mm" | "ig" | "tt" | "prod"; extra?: boolean; initial?: LiveStats | null }) {
+  const live = useLiveStats(initial);
   const p = socials.platforms.find((x) => x.id === id)!;
   const l = live?.values[id];
   const n = extra ? (l ? l.extraValue : p.extraValue) : l ? l.value : p.value;

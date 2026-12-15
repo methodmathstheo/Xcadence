@@ -43,6 +43,8 @@ export type ResolvedMedia = Media & {
   caption: string;
   date: string;
   location: string | null;
+  /** Play count, for posts that publish one (TikTok). */
+  plays?: number | null;
 };
 
 const publicDir = path.join(process.cwd(), "public");

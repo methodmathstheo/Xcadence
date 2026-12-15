@@ -212,6 +212,9 @@ body {
     linear-gradient(180deg, var(--t-green) 0, #0d1611 9rem, var(--t-red) 22rem, var(--t-red) 29rem, var(--t-ink) 58rem);
 }
 
+/* Modelling is black and white: it opens on the black the album covers sit on and stays there, with a faint paper-white light. */
+.band-ink { --from: var(--t-ink); --tone: var(--t-ink); --glow: rgb(236 232 222 / 0.07); --glow-at: 76% 42%; --glow-size: 46% 40%; }
+
 /* Photo viewer: the next frame slides in from the side it was swiped from. */
 @keyframes lb-in-right {
   from { transform: translateX(12%); opacity: 0; }
