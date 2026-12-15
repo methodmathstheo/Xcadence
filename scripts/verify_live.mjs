@@ -53,7 +53,12 @@ for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
   const blocked = [];
   page.on("console", (m) => { if (/Content Security Policy|Refused to|Hydration|did not match/i.test(m.text())) blocked.push(m.text().slice(0, 160)); });
   page.on("pageerror", (e) => blocked.push("PAGEERROR " + String(e).slice(0, 160)));
-  await page.goto(SITE, { waitUntil: "networkidle2", timeout: 60000 });
+  // A push restarts the site; if this lands in the few seconds it is down, wait and load it again.
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await page.goto(SITE, { waitUntil: "networkidle2", timeout: 60000 }).catch(() => {});
+    if (await page.evaluate(() => !!document.querySelector("#follow")).catch(() => false)) break;
+    await new Promise((r) => setTimeout(r, 8000));
+  }
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total; y += 500) {
@@ -81,7 +86,11 @@ for (const [tag, w, h] of [["d", 1440, 900], ["m", 390, 844]]) {
 for (const [tag, w, h, mobile] of [["gallery_d", 1440, 900, false], ["gallery_m", 390, 844, true]]) {
   const page = await browser.newPage();
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
-  await page.goto(SITE + "/gallery", { waitUntil: "networkidle2", timeout: 60000 });
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await page.goto(SITE + "/gallery", { waitUntil: "networkidle2", timeout: 60000 }).catch(() => {});
+    if (await page.evaluate(() => !!document.querySelector("h1")).catch(() => false)) break;
+    await new Promise((r) => setTimeout(r, 8000));
+  }
   await new Promise((r) => setTimeout(r, 2500));
   const info = await page.evaluate(() => ({ head: document.querySelector("h1")?.nextElementSibling?.textContent, tiles: document.querySelectorAll("button[aria-label]").length, broken: [...document.images].filter((im) => im.complete && im.naturalWidth === 0).length, overflow: document.documentElement.scrollWidth - window.innerWidth }));
   console.log(tag, JSON.stringify(info));
