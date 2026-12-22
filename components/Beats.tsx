@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 export type Beat = { slug: string; title: string; genre: string; bpm: number | null; key: string; peaks: number[] };
 
-const DM = "https://ig.me/m/prodtagyourit";
+const DM = "https://ig.me/m/theoelwell";
 
 /** The beats for sale: one player shared by every row, each row's waveform doubling as its seek bar. */
 export default function Beats({ beats }: { beats: Beat[] }) {
@@ -94,7 +94,7 @@ export default function Beats({ beats }: { beats: Beat[] }) {
         })}
       </ul>
       <p className="mono mt-4 leading-relaxed" aria-live="polite">
-        {copied ? "Message copied: paste it into the chat with @prodtagyourit" : "Tagged previews · enquire for the untagged file, a lease or an exclusive"}
+        {copied ? "Message copied: paste it into the chat with @theoelwell" : "Tagged previews · enquire for the untagged file, a lease or an exclusive"}
       </p>
     </div>
   );
