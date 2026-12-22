@@ -75,10 +75,11 @@ export function FeedWatch({ initial }: { initial: Feed }) {
 function useMerged(base: ResolvedMedia[], initial?: Feed): ResolvedMedia[] {
   const feed = useFeed(initial);
   return useMemo(() => {
-    const seen = new Set(base.map((m) => m.file));
-    const extra = (feed?.items ?? []).filter((m) => !seen.has(m.file));
+    const extra = feed?.items ?? [];
     if (extra.length === 0) return base;
-    return [...extra, ...base].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    // A followed post is complete, so it stands in for the site's own (sometimes partial) copy of the same post.
+    const followed = new Set(extra.map((m) => m.postShortcode.match(/^instagram:(.+):\d+$/)?.[1]).filter(Boolean));
+    return [...extra, ...base.filter((m) => !followed.has(m.postShortcode))].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   }, [base, feed]);
 }
 

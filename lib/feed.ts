@@ -7,7 +7,7 @@ import { recordLive, type Figure } from "@/lib/live";
 import { oldestListed, parseTikTokEmbed, parseTikTokPost, type TikTokPost, type TikTokProfile } from "@/lib/tiktok";
 
 /* The site follows the accounts on its own.
-   Every five minutes the server reads the public TikTok profile and, where an Instagram token has been set in
+   The server regularly reads the public TikTok profile and, where an Instagram token has been set in
    Railway, the Instagram accounts through Instagram's official API. Each pass:
    - copies anything new to the volume (so the site never depends on expiring links) and lists it in feed.json;
    - takes down anything that has been deleted, and removes its files;
@@ -17,7 +17,10 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const MEDIA_DIR = process.env.MEDIA_DIR || "/data/media";
 const DATA_DIR = path.dirname(MEDIA_DIR);
 const FEED_FILE = path.join(DATA_DIR, "feed.json");
-const EVERY_MS = 5 * 60 * 1000;
+/* Instagram is read every minute, TikTok (whose public pages are easily over-asked) on every fifth pass. */
+const EVERY_MS = 60 * 1000;
+const TIKTOK_EVERY = 5;
+let passes = 0;
 const KEEP = 200;
 const IG_API = "https://graph.instagram.com/v25.0";
 /** Waits inside a pass. Tests shorten them. */
@@ -160,11 +163,7 @@ type IgMedia = { id?: string; caption?: string; media_type?: string; media_url?:
 type StaticPost = { shortcode: string; date: string; location: string | null; media: { file: string; poster?: string }[] };
 
 const staticPosts = instagram.posts as StaticPost[];
-const staticCodes = new Set(staticPosts.map((p) => p.shortcode));
 const staticFiles = new Set(staticPosts.flatMap((p) => p.media.flatMap((m) => [m.file, m.poster ?? ""])).filter(Boolean).map((f) => path.basename(f)));
-/* Only posts from the day of the site's newest hand-picked post onwards are brought in: older ones that were
-   left out of the site on purpose stay out. */
-const newestStatic = staticPosts.reduce((d, p) => (p.date > d ? p.date : d), "2000-01-01");
 
 /** Deletes a followed post's files from the volume. Never touches the site's own set. */
 function discard(item: FeedItem) {
@@ -438,9 +437,7 @@ async function syncInstagram(acct: (typeof IG_ACCOUNTS)[number], known: Map<stri
     const code = igCode(p.permalink);
     if (!code) continue;
     codes.add(code);
-    if (staticCodes.has(code)) continue; // already part of the site's own set
     const date = (p.timestamp || new Date().toISOString()).slice(0, 10);
-    if (date < newestStatic) continue;
     const id = `instagram:${code}`;
     const prev = known.get(id);
     let media = prev?.media ?? [];
@@ -453,7 +450,9 @@ async function syncInstagram(acct: (typeof IG_ACCOUNTS)[number], known: Map<stri
         try {
           if (part.media_type === "VIDEO") {
             const poster = part.thumbnail_url ? await save(part.thumbnail_url, base, "image").catch(() => undefined) : undefined;
+            const own = publicPath(`${base}.mp4`);
             if (part.media_url) media.push({ file: await save(part.media_url, base, "video"), poster, video: true });
+            else if (staticFiles.has(path.basename(own)) && present(own)) media.push({ file: own, poster, video: true }); // the site already holds this reel
             else if (poster) media.push({ file: poster, video: false }); // Instagram withholds some reel files; keep the frame
           } else if (part.media_url) {
             media.push({ file: await save(part.media_url, base, "image"), video: false });
@@ -494,7 +493,8 @@ export async function syncOnce(): Promise<void> {
       console.log(`[sync] ${i.source} ${rawId(i)}: taken off the site (${why})`);
     };
 
-    for (const h of TIKTOK_HANDLES) {
+    const tiktokTurn = passes++ % TIKTOK_EVERY === 0;
+    for (const h of tiktokTurn ? TIKTOK_HANDLES : []) {
       try {
         const pass = await syncTikTok(h, known);
         for (const i of [...known.values()]) if (i.source === "tiktok" && i.account === h) known.delete(i.id);
@@ -542,7 +542,7 @@ export async function syncOnce(): Promise<void> {
   }
 }
 
-/** Starts the five-minute loop once per server process. */
+/** Starts the loop once per server process. */
 export function startSync() {
   if (state.timer) return;
   state.timer = setInterval(() => void syncOnce().catch((e) => console.log("[sync] failed", String(e))), EVERY_MS);
