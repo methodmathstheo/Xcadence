@@ -2,6 +2,7 @@ import { allMedia, featuredMedia, posts, profile, resolveMedia, type ResolvedMed
 import { feedMedia, feedRev, hiddenCodes } from "@/lib/feed";
 import { getLiveStats } from "@/lib/live";
 import mm from "@/content/methodmaths.json";
+import beatList from "@/content/beats.json";
 import modelling from "@/content/modelling.json";
 import FeaturedStrip from "@/components/FeaturedStrip";
 import MediaGrid from "@/components/MediaGrid";
@@ -11,6 +12,7 @@ import LoopClip from "@/components/LoopClip";
 import Artwork from "@/components/Artwork";
 import XcadenceBlock from "@/components/XcadenceBlock";
 import Reels from "@/components/Reels";
+import Beats, { type Beat } from "@/components/Beats";
 import Digitals from "@/components/Digitals";
 import { FeedWatch, LatestStrip, type Feed } from "@/components/LiveFeed";
 
@@ -427,10 +429,22 @@ export default async function Home() {
             )}
           </div>
         )}
+        {beatList.length > 0 && (
+          <div id="beats" className="scroll-mt-20 pt-16 lg:pt-24">
+            <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="mono !text-red-hi">Produced as prodtagyourit</p>
+                <h3 className="display mt-3 text-6xl sm:text-7xl lg:text-8xl">Beats for sale</h3>
+              </div>
+              <a href="https://www.instagram.com/prodtagyourit/" target="_blank" rel="noreferrer" className="mono transition-colors hover:text-red-hi">@prodtagyourit ↗</a>
+            </div>
+            <Beats beats={beatList as Beat[]} />
+          </div>
+        )}
         {beats.length > 0 && (
           <div className="reveal mt-14">
             <div className="mb-4 flex items-end justify-between">
-              <p className="mono">Beats · previews</p>
+              <p className="mono">Beats · on Instagram</p>
               <a href="https://www.instagram.com/prodtagyourit/" target="_blank" rel="noreferrer" className="mono hover:text-red-hi transition-colors">@prodtagyourit →</a>
             </div>
             <MediaGrid items={beats} filters={false} />

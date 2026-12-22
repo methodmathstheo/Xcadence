@@ -43,3 +43,7 @@ The home page and gallery are rendered for each visit (`dynamic = "force-dynamic
 `content/modelling.json`: `files` lists the digitals committed under `public/modelling/` (each needs a `-thumb.jpg` grid copy beside it, and its embedded location and device data stripped), `posts` lists Instagram shortcodes to show as digitals, `match` is the caption pattern (default: the words "digitals" or "polaroids") by which a followed Instagram photo joins the Digitals grid on its own, and `lead` is the photo shown until there are any.
 
 `content/instagram.json` → `profile.soundcloud` and `profile.spotify`: put the profile links there and the Music section shows Listen buttons.
+
+## Beats for sale
+
+`content/beats.json` lists the beats in the Music section; an empty list (`[]`) hides the section and its menu link. Each entry has a 60 second preview at `public/beats/<slug>.mp3` with the producer tag laid over it, and `peaks` (72 levels, 0 to 100) for its waveform. Only commit tagged previews: anything in `public/` can be downloaded. Untagged files are sent by hand after an enquiry.

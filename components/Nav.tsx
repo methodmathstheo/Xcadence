@@ -1,3 +1,5 @@
+import beats from "@/content/beats.json";
+
 const tabs = [
   { href: "/#work", label: "Work", cls: "hidden sm:block" },
   { href: "/gallery", label: "Gallery", cls: "" },
@@ -6,6 +8,7 @@ const tabs = [
   { href: "/#methodmaths", label: "Maths", cls: "hidden md:block" },
   { href: "/#dj", label: "DJ", cls: "" },
   { href: "/#music", label: "Music", cls: "" },
+  ...(beats.length ? [{ href: "/#beats", label: "Beats", cls: "" }] : []),
   { href: "/#modelling", label: "Model", cls: "" },
   { href: "/#follow", label: "Follow", cls: "" },
   { href: "https://www.linkedin.com/in/theodoreelwell", label: "LinkedIn ↗", cls: "hidden lg:block" },
