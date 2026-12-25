@@ -25,7 +25,7 @@ The home page and gallery are rendered for each visit (`dynamic = "force-dynamic
 ## Security
 
 - `next.config.ts` sends a Content-Security-Policy (own origin only), HSTS, `X-Frame-Options: DENY`, `nosniff`, a referrer policy and a permissions policy with every response.
-- The upload endpoints (`/api/ingest`, `POST /api/stats`) answer 403 unless `INGEST_KEY` is set in Railway. It is left empty; set a fresh random value only while loading media, then clear it again. While it is set, the policy also allows fetches from Instagram's media hosts.
+- There is no upload endpoint. `POST /api/stats` answers 403 unless `INGEST_KEY` (24 characters or more) is set in Railway. Leave it empty; set a fresh random value only while pushing figures, then clear it again.
 - No secrets live in the repository.
 
 ## Following the accounts: new posts, deleted posts

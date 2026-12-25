@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { FIGURES, PUSHED_FILE, getLiveStats, type Figure } from "@/lib/live";
@@ -11,9 +12,17 @@ export async function GET() {
   return Response.json(await getLiveStats(), { headers: { "Cache-Control": "public, max-age=30" } });
 }
 
+/** Off unless a long INGEST_KEY is set. Compared in constant time, so the key cannot be guessed piece by piece. */
+function authorised(req: Request) {
+  const key = process.env.INGEST_KEY ?? "";
+  if (key.length < 24) return false;
+  const hash = (v: string) => crypto.createHash("sha256").update(v).digest();
+  return crypto.timingSafeEqual(hash(req.headers.get("x-ingest-key") ?? ""), hash(key));
+}
+
 export async function POST(req: Request) {
-  const key = process.env.INGEST_KEY;
-  if (!key || req.headers.get("x-ingest-key") !== key) return new Response("Forbidden", { status: 403 });
+  if (!authorised(req)) return new Response("Forbidden", { status: 403 });
+  if (Number(req.headers.get("content-length") ?? Infinity) > 2000) return new Response("Too large", { status: 413 });
   const body = (await req.json().catch(() => null)) as { figures?: Record<string, unknown> } | null;
   const figures: Partial<Record<Figure, number>> = {};
   for (const k of FIGURES) {
