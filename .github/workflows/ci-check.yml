@@ -1,0 +1,16 @@
+name: Security update check
+on: { push: { branches: [ci-security-check] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t app .
+      - run: |
+          docker run -d --name a -p 3000:3000 -e ROSTER_MODE=demo app
+          sleep 40
+          for p in / /api/clock /api/market /api/artists; do echo "$p $(curl -s -o /dev/null -w '%{http_code}' localhost:3000$p)"; done
+          docker logs a 2>&1 | tail -30
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/)" = 200
